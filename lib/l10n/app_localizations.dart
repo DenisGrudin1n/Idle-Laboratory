@@ -1003,6 +1003,24 @@ abstract class AppLocalizations {
   /// **'CONTINUE'**
   String get storyLoreContinue;
 
+  /// No description provided for @prologueDialogBarrierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prologue'**
+  String get prologueDialogBarrierLabel;
+
+  /// No description provided for @storyLoreDialogBarrierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Story lore'**
+  String get storyLoreDialogBarrierLabel;
+
+  /// No description provided for @endingRevealDialogBarrierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending reveal'**
+  String get endingRevealDialogBarrierLabel;
+
   /// No description provided for @debugCraftBloodstone.
   ///
   /// In en, this message translates to:
@@ -1642,7 +1660,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsTotalProductionLevels.
   ///
   /// In en, this message translates to:
-  /// **'Total production levels (current / peak)'**
+  /// **'Current production levels (current / peak)'**
   String get statsTotalProductionLevels;
 
   /// No description provided for @statsLifetimeCraftsCompleted.

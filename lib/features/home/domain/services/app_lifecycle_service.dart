@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:idle_laboratory/core/constants/persistence_labels.dart';
 import 'package:idle_laboratory/core/exceptions/game_exceptions.dart';
 import 'package:idle_laboratory/features/home/domain/services/cells_service.dart';
@@ -8,8 +7,10 @@ import 'package:idle_laboratory/features/home/domain/services/statistics_service
 import 'package:idle_laboratory/features/home/domain/services/storage_service.dart';
 import 'package:injectable/injectable.dart';
 
+/// Flutter-free lifecycle coordinator: flush / playtime policy only.
+/// Binding observation lives in `lib/app/app_lifecycle_observer.dart`.
 @lazySingleton
-class AppLifecycleService with WidgetsBindingObserver {
+class AppLifecycleService {
   AppLifecycleService(
     this._energyService,
     this._cellsService,
@@ -17,7 +18,6 @@ class AppLifecycleService with WidgetsBindingObserver {
     this._statisticsService,
     this._storageService,
   ) {
-    WidgetsBinding.instance.addObserver(this);
     fireAndForget(_statisticsService.start(), label: PersistenceLabels.statisticsSessionStart);
   }
 
@@ -27,23 +27,17 @@ class AppLifecycleService with WidgetsBindingObserver {
   final StatisticsService _statisticsService;
   final StorageService _storageService;
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    switch (state) {
-      case AppLifecycleState.inactive:
-        // Focus blips on desktop/macOS — keep playtime running.
-        break;
-      case AppLifecycleState.paused:
-      case AppLifecycleState.hidden:
-        // Process is still alive (minimized / covered). Persist, but do not end
-        // the playtime segment — wall-clock catch-up covers suspended timers.
-        fireAndForget(_saveAll(), label: PersistenceLabels.lifecycleFlush);
-      case AppLifecycleState.resumed:
-        _statisticsService.syncPlaytimeClock();
-      case AppLifecycleState.detached:
-        _statisticsService.pausePlaytime();
-        fireAndForget(_saveAll(), label: PersistenceLabels.lifecycleFlush);
-    }
+  /// Process still alive (minimized / covered) — persist, keep playtime segment.
+  void handlePausedOrHidden() {
+    fireAndForget(_saveAll(), label: PersistenceLabels.lifecycleFlush);
+  }
+
+  void handleResumed() => _statisticsService.syncPlaytimeClock();
+
+  /// Process ending — stop playtime segment and flush.
+  void handleDetached() {
+    _statisticsService.pausePlaytime();
+    fireAndForget(_saveAll(), label: PersistenceLabels.lifecycleFlush);
   }
 
   Future<void> _saveAll() async {
@@ -61,6 +55,5 @@ class AppLifecycleService with WidgetsBindingObserver {
   void dispose() {
     _statisticsService.pausePlaytime();
     fireAndForget(_saveAll(), label: PersistenceLabels.lifecycleFlush);
-    WidgetsBinding.instance.removeObserver(this);
   }
 }

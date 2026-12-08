@@ -1,6 +1,7 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
-import 'package:flutter/foundation.dart';
+import 'package:idle_laboratory/core/constants/default_cells.dart';
 import 'package:idle_laboratory/core/constants/game_balance.dart';
 import 'package:idle_laboratory/core/constants/game_constants.dart';
 import 'package:idle_laboratory/core/constants/persistence_labels.dart';
@@ -27,7 +28,7 @@ class CellsService {
     this._prestigeService,
     this._statisticsService,
   ) {
-    _cellsSubject.add(_cellRepository.getDefaultCells());
+    _cellsSubject.add(DefaultCells.create());
     _init();
   }
 
@@ -46,14 +47,13 @@ class CellsService {
 
   StreamSubscription<List<CellModel>>? _progressionSubscription;
   StreamSubscription<BigNumber>? _epsCalculationSubscription;
-  StreamSubscription<void>? _runResetSubscription;
   Timer? _productionTimer;
 
   Stream<List<CellModel>> get cells$ => _cellsSubject.stream;
   Stream<Map<String, BigNumber>> get cellEnergies$ => _cellEnergiesSubject.stream;
   Stream<Map<String, CellProductionEntry>> get production$ => _productionSubject.stream;
 
-  List<CellModel> get currentCells => _cellsSubject.hasValue ? _cellsSubject.value : _cellRepository.getDefaultCells();
+  List<CellModel> get currentCells => _cellsSubject.hasValue ? _cellsSubject.value : DefaultCells.create();
   Map<String, BigNumber> get currentCellEnergies => _cellEnergiesSubject.value;
   Map<String, CellProductionEntry> get currentProduction => _productionSubject.value;
 
@@ -61,28 +61,60 @@ class CellsService {
   Stream<int> get totalCellLevels$ => cells$.map(_totalCellLevelsOf).distinct();
   int get totalCellLevels => _totalCellLevelsOf(currentCells);
 
-  /// Sum of production acceleration levels; emits only when the total changes.
-  Stream<int> get totalProductionLevels$ => production$.map(_totalProductionLevelsOf).distinct();
-  int get totalProductionLevels => _totalProductionLevelsOf(currentProduction);
+  /// Sum of unlocked production acceleration levels; emits only when the total changes.
+  Stream<int> get totalProductionLevels$ =>
+      Rx.combineLatest2<List<CellModel>, Map<String, CellProductionEntry>, int>(
+        cells$,
+        production$,
+        _totalProductionLevelsOf,
+      ).distinct();
+  int get totalProductionLevels => _totalProductionLevelsOf(currentCells, currentProduction);
 
   static int _totalCellLevelsOf(List<CellModel> cells) =>
       cells.fold<int>(0, (sum, cell) => sum + (cell.isLocked ? 0 : cell.level));
 
-  static int _totalProductionLevelsOf(Map<String, CellProductionEntry> production) =>
-      production.values.fold<int>(0, (sum, entry) => sum + entry.accelerationLevel);
+  static int _totalProductionLevelsOf(List<CellModel> cells, Map<String, CellProductionEntry> production) {
+    var total = 0;
+    for (final cell in cells) {
+      if (cell.isLocked) continue;
+      total += production[cell.id]?.accelerationLevel ?? 1;
+    }
+    return total;
+  }
 
   Future<void> _init() async {
-    await _initializeCells();
+    try {
+      await _initializeCells();
+    } catch (error, stackTrace) {
+      developer.log(
+        'Cells load failed; using defaults',
+        name: 'idle_laboratory',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      final defaults = DefaultCells.create();
+      _cellsSubject.add(defaults);
+      _rebuildProductionMap(defaults, null);
+      _energyService.updateEPS(_calculateTotalEPS(defaults, _productionSubject.value));
+    }
     _setupEnergyReaction();
     _setupEPSCalculation();
-    _setupPrestigeListener();
+    _prestigeService.registerRunResetHandler(reset);
     _startProductionTimer();
+    _syncStatisticsPeaks();
+  }
+
+  /// Seeds peak cell / production levels from the live board after load (or reset).
+  void _syncStatisticsPeaks() {
+    _statisticsService
+      ..recordCellLevelUps(0, totalCellLevels: totalCellLevels)
+      ..recordProductionLevelUps(0, totalProductionLevels: totalProductionLevels);
   }
 
   Future<void> _initializeCells() async {
     final savedCells = await _cellRepository.getSavedCells();
     final savedProduction = await _productionRepository.getSavedProduction();
-    final defaultCells = _cellRepository.getDefaultCells();
+    final defaultCells = DefaultCells.create();
 
     if (savedCells == null || savedCells.isEmpty) {
       _rebuildProductionMap(defaultCells, savedProduction);
@@ -144,16 +176,26 @@ class CellsService {
     if (changed) {
       _productionSubject.add(map);
       _statisticsService.recordProductionTick(producedDeltas);
+      _saveProductionThrottled(map);
     }
   }
 
   void _setupEnergyReaction() =>
       _progressionSubscription = _energyService.energy$.map(_processProgression).listen((updatedCells) {
-        if (!listEquals(updatedCells, currentCells)) {
+        if (!_sameCells(updatedCells, currentCells)) {
           _cellsSubject.add(updatedCells);
           _saveCellsThrottled(updatedCells);
         }
       });
+
+  static bool _sameCells(List<CellModel> a, List<CellModel> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
 
   Timer? _saveTimer;
   List<CellModel>? _pendingCellsToSave;
@@ -194,8 +236,6 @@ class CellsService {
       _calculateTotalEPS,
     ).listen(_energyService.updateEPS);
   }
-
-  void _setupPrestigeListener() => _runResetSubscription = _prestigeService.runReset$.listen((_) => reset());
 
   List<CellModel> _processProgression(BigNumber totalEnergy) {
     var cells = currentCells;
@@ -279,7 +319,10 @@ class CellsService {
     map[cellId] = entry;
     _productionSubject.add(map);
     _saveProductionThrottled(map);
-    _statisticsService.recordProductionLevelUps(1, totalProductionLevels: _totalProductionLevelsOf(map));
+    _statisticsService.recordProductionLevelUps(
+      1,
+      totalProductionLevels: _totalProductionLevelsOf(currentCells, map),
+    );
     return true;
   }
 
@@ -314,7 +357,10 @@ class CellsService {
     map[cellId] = entry;
     _productionSubject.add(map);
     _saveProductionThrottled(map);
-    _statisticsService.recordProductionLevelUps(levelsToGain, totalProductionLevels: _totalProductionLevelsOf(map));
+    _statisticsService.recordProductionLevelUps(
+      levelsToGain,
+      totalProductionLevels: _totalProductionLevelsOf(currentCells, map),
+    );
     return true;
   }
 
@@ -345,24 +391,28 @@ class CellsService {
     return true;
   }
 
-  void reset() {
-    final defaultCells = _cellRepository.getDefaultCells();
+  Future<void> reset() async {
+    final defaultCells = DefaultCells.create();
     _cellsSubject.add(defaultCells);
     _cellEnergiesSubject.add({});
-    fireAndForget(_cellRepository.saveCells(defaultCells), label: PersistenceLabels.cellsReset);
     _rebuildProductionMap(defaultCells, null);
-    fireAndForget(saveProduction(), label: PersistenceLabels.productionReset);
+    await Future.wait([
+      _cellRepository.saveCells(defaultCells),
+      saveProduction(),
+    ]);
     start();
+    _syncStatisticsPeaks();
   }
 
   @disposeMethod
   void dispose() {
     _progressionSubscription?.cancel();
     _epsCalculationSubscription?.cancel();
-    _runResetSubscription?.cancel();
     _saveTimer?.cancel();
     _productionSaveTimer?.cancel();
     _productionTimer?.cancel();
+    fireAndForget(saveCells(), label: PersistenceLabels.cellsDispose);
+    fireAndForget(saveProduction(), label: PersistenceLabels.productionDispose);
     _cellsSubject.close();
     _cellEnergiesSubject.close();
     _productionSubject.close();

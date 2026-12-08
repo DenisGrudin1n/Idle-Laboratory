@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:idle_laboratory/core/bloc/safe_bloc.dart';
@@ -13,21 +15,24 @@ part 'story_lore_bloc.freezed.dart';
 @injectable
 class StoryLoreBloc extends SafeBloc<StoryLoreEvent, StoryLoreState> {
   StoryLoreBloc(this._storyLoreService) : super(StoryLoreState.initial(_storyLoreService)) {
-    on<_DarkMatterUnlocked>((event, emit) => _tryQueueBeat(StoryBeatId.darkMatterUnlocked, emit));
-    on<_DarkMatterProductionMaxed>((event, emit) => _tryQueueBeat(StoryBeatId.darkMatterProductionMaxed, emit));
-    on<_BloodDropCrafted>((event, emit) => _tryQueueBeat(StoryBeatId.firstBloodDrop, emit));
-    on<_AbyssalHeartCrafted>((event, emit) => _tryQueueBeat(StoryBeatId.abyssalHeartCrafted, emit));
+    on<_MilestoneReached>((event, emit) => _tryQueueBeat(event.beat, emit));
     on<_BeatDismissed>(_onBeatDismissed);
     on<_DebugShow>(_onDebugShow);
-    on<_BloodstoneCrafted>(_onBloodstoneCrafted);
+    on<_EndingTriggered>(_onEndingTriggered);
     on<_EndingSequenceCompleted>(_onEndingSequenceCompleted);
     on<_DebugReplayEnding>(_onDebugReplayEnding);
     on<_ProloguePageChanged>(_onProloguePageChanged);
     on<_PrologueNextPage>(_onPrologueNextPage);
     on<_PrologueReset>((event, emit) => emit(state.copyWith(prologuePageIndex: 0)));
+
+    _subscriptions.addAll([
+      _storyLoreService.milestoneBeats$.listen((beat) => add(StoryLoreEvent.milestoneReached(beat))),
+      _storyLoreService.endingTrigger$.listen((_) => add(const StoryLoreEvent.endingTriggered())),
+    ]);
   }
 
   final StoryLoreService _storyLoreService;
+  final List<StreamSubscription<Object?>> _subscriptions = [];
 
   void _tryQueueBeat(StoryBeatId beat, Emitter<StoryLoreState> emit) {
     if (state.pendingBeat != null) return;
@@ -48,7 +53,7 @@ class StoryLoreBloc extends SafeBloc<StoryLoreEvent, StoryLoreState> {
     emit(state.copyWith(pendingBeat: event.beat, seenBeats: {...state.seenBeats, event.beat: false}));
   }
 
-  void _onBloodstoneCrafted(_BloodstoneCrafted event, Emitter<StoryLoreState> emit) {
+  void _onEndingTriggered(_EndingTriggered event, Emitter<StoryLoreState> emit) {
     if (state.hasSeenEnding || state.isEndingPlaying) return;
     emit(state.copyWith(pendingEndingPlay: true, isEndingPlaying: true));
   }
@@ -74,5 +79,12 @@ class StoryLoreBloc extends SafeBloc<StoryLoreEvent, StoryLoreState> {
   void _onPrologueNextPage(_PrologueNextPage event, Emitter<StoryLoreState> emit) {
     if (state.isPrologueLastPage) return;
     emit(state.copyWith(prologuePageIndex: state.prologuePageIndex + 1));
+  }
+
+  @override
+  Future<void> close() async {
+    await Future.wait(_subscriptions.map((subscription) => subscription.cancel()));
+    _subscriptions.clear();
+    return super.close();
   }
 }

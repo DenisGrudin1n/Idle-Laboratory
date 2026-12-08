@@ -534,6 +534,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyLoreContinue => 'CONTINUE';
 
   @override
+  String get prologueDialogBarrierLabel => 'Prologue';
+
+  @override
+  String get storyLoreDialogBarrierLabel => 'Story lore';
+
+  @override
+  String get endingRevealDialogBarrierLabel => 'Ending reveal';
+
+  @override
   String get debugCraftBloodstone => 'Debug: Craft Bloodstone';
 
   @override
@@ -863,7 +872,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsLifetimeProductionLevelUps => 'Lifetime production level-ups';
 
   @override
-  String get statsTotalProductionLevels => 'Total production levels (current / peak)';
+  String get statsTotalProductionLevels => 'Current production levels (current / peak)';
 
   @override
   String get statsLifetimeCraftsCompleted => 'Lifetime crafting reactions completed';

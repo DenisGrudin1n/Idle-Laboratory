@@ -87,7 +87,9 @@ class StatisticsBloc extends SafeBloc<StatisticsEvent, StatisticsState> {
       _energyService.eps$
           .throttleTime(_liveValueThrottle, trailing: true)
           .listen((eps) => add(StatisticsEvent.epsChanged(eps))),
-      _prestigeService.prestigeState$.listen((prestige) => add(StatisticsEvent.prestigeChanged(prestige))),
+      _prestigeService.prestigeState$
+          .throttleTime(_liveValueThrottle, trailing: true)
+          .listen((prestige) => add(StatisticsEvent.prestigeChanged(prestige))),
       _cellsService.totalCellLevels$.listen((total) => add(StatisticsEvent.totalCellLevelsChanged(total))),
       _cellsService.totalProductionLevels$.listen((total) => add(StatisticsEvent.totalProductionLevelsChanged(total))),
     ]);
@@ -133,11 +135,14 @@ class StatisticsBloc extends SafeBloc<StatisticsEvent, StatisticsState> {
 
   void _onTotalCellLevelsChanged(_TotalCellLevelsChanged event, Emitter<StatisticsState> emit) {
     if (!_watching) return;
+    // Keep peak in sync when unlocks raise the live total without a level-up event.
+    _statisticsService.recordCellLevelUps(0, totalCellLevels: event.total);
     emit(state.copyWith(totalCellLevels: event.total));
   }
 
   void _onTotalProductionLevelsChanged(_TotalProductionLevelsChanged event, Emitter<StatisticsState> emit) {
     if (!_watching) return;
+    _statisticsService.recordProductionLevelUps(0, totalProductionLevels: event.total);
     emit(state.copyWith(totalProductionLevels: event.total));
   }
 

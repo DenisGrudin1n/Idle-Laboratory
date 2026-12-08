@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/core/constants/crafting_layout.dart';
 import 'package:idle_laboratory/core/constants/crafting_layout_metrics.dart';
 import 'package:idle_laboratory/core/constants/game_errors.dart';
@@ -10,7 +11,6 @@ import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/extensions/statistics_formatters_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/core/widgets/amount_text_field.dart';
-import 'package:idle_laboratory/features/home/presentation/blocs/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/crafting/crafting_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_controller.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/cells/animated_cell_graphic.dart';
@@ -373,16 +373,15 @@ class _CraftingInterfacePanelState extends State<CraftingInterfacePanel> {
           _quantityController.text = text;
         }
       },
-      child: BlocBuilder<CraftingBloc, CraftingState>(
-        buildWhen: (prev, curr) => prev.copyWith(craftingProgress: 0) != curr.copyWith(craftingProgress: 0),
+      child: BlocSelector<CraftingBloc, CraftingState, CraftingState>(
+        selector: (state) => state.copyWith(craftingProgress: 0),
         builder: (context, state) {
           return BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
-            selector: (state) => state.appVersion,
+            selector: (layout) => layout.appVersion,
             builder: (context, appVersion) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  //TODO: refactor 2 layers of Expanede + LayoutBuilder
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
@@ -390,24 +389,19 @@ class _CraftingInterfacePanelState extends State<CraftingInterfacePanel> {
                         final actionButtonWidth = isMobile ? 92.0 : 130.0;
                         final slotsAreaWidth =
                             constraints.maxWidth - actionButtonWidth - CraftingLayout.gapAfterOutputSlot;
+                        final metrics = CraftingLayoutMetrics.forAvailableHeight(constraints.maxHeight);
 
                         return Row(
                           children: [
                             Expanded(
-                              child: LayoutBuilder(
-                                builder: (context, area) {
-                                  final metrics = CraftingLayoutMetrics.forAvailableHeight(area.maxHeight);
-
-                                  return Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: _buildSlotsRow(
-                                      context: context,
-                                      width: slotsAreaWidth,
-                                      metrics: metrics,
-                                      state: state,
-                                    ),
-                                  );
-                                },
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: _buildSlotsRow(
+                                  context: context,
+                                  width: slotsAreaWidth,
+                                  metrics: metrics,
+                                  state: state,
+                                ),
                               ),
                             ),
                             SizedBox(width: CraftingLayout.gapAfterOutputSlot),
@@ -421,7 +415,7 @@ class _CraftingInterfacePanelState extends State<CraftingInterfacePanel> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: BlocSelector<CraftingBloc, CraftingState, double>(
-                      selector: (state) => state.craftingProgress,
+                      selector: (s) => s.craftingProgress,
                       builder: (context, progress) => LinearProgressIndicator(
                         value: progress,
                         minHeight: 5,

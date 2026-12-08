@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:idle_laboratory/core/bloc/safe_bloc.dart';
-import 'package:idle_laboratory/core/constants/game_balance.dart';
 import 'package:idle_laboratory/core/enums/cell_id.dart';
 import 'package:idle_laboratory/core/enums/research_material_id.dart';
 import 'package:idle_laboratory/core/utils/big_number.dart';
@@ -93,7 +92,7 @@ class CraftingBloc extends SafeBloc<CraftingEvent, CraftingState> {
 
   void _onTargetQuantityChanged(_TargetQuantityChanged event, Emitter<CraftingState> emit) {
     if (state.isCrafting) return;
-    final quantity = event.quantity.clamp(1, GameBalance.craftingMaxTargetQuantity);
+    final quantity = _craftingService.normalizeQuantity(event.quantity);
     _validateAndEmit(state.copyWith(targetQuantity: quantity), emit);
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/core/constants/game_balance.dart';
 import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
@@ -11,7 +12,6 @@ import 'package:idle_laboratory/core/widgets/energy_icon.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
 import 'package:idle_laboratory/features/home/domain/models/cell_model/cell_model.dart';
 import 'package:idle_laboratory/features/home/domain/models/cell_production_entry/cell_production_entry.dart';
-import 'package:idle_laboratory/features/home/presentation/blocs/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/cells/cells_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/prestige/prestige_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_controller.dart';
@@ -46,32 +46,40 @@ class _ProductionContentState extends State<ProductionContent> {
             _buildHeader(context, l10n),
             const SizedBox(height: 16),
             Expanded(
-              child: BlocSelector<CellsBloc, CellsState, (List<CellModel>, Map<String, CellProductionEntry>)>(
-                selector: (state) => (state.cells, state.productionByCellId),
-                builder: (context, data) {
-                  final (cells, productionByCellId) = data;
-                  final unlockedCells = cells.where((c) => !c.isLocked).toList();
-                  return AppScrollbar(
-                    controller: _scrollController,
-                    child: GridView.builder(
-                      controller: _scrollController,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        childAspectRatio: 0.72,
-                        crossAxisSpacing: 16,
-                        mainAxisSpacing: 16,
-                      ),
-                      itemCount: unlockedCells.length,
-                      itemBuilder: (context, index) {
-                        final cell = unlockedCells[index];
-                        final entry = productionByCellId[cell.id] ?? CellProductionEntry.initial(cell.id);
-                        return _ProductionItem(
-                          key: index == 0 ? TutorialController.productionCellKey : null,
-                          cell: cell,
-                          entry: entry,
-                        );
-                      },
-                    ),
+              child: BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
+                selector: (state) => state.appVersion,
+                builder: (context, appVersion) {
+                  // Same density as pre-responsive layout on every breakpoint.
+                  final crossAxisCount = switch (appVersion) {
+                    AppVersionEnum.mobile => 4,
+                    AppVersionEnum.tablet => 4,
+                    AppVersionEnum.desk => 4,
+                  };
+                  return BlocSelector<CellsBloc, CellsState, List<CellModel>>(
+                    selector: (state) => state.cells.where((c) => !c.isLocked).toList(),
+                    builder: (context, unlockedCells) {
+                      return AppScrollbar(
+                        controller: _scrollController,
+                        child: GridView.builder(
+                          controller: _scrollController,
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: crossAxisCount,
+                            childAspectRatio: 0.72,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 16,
+                          ),
+                          itemCount: unlockedCells.length,
+                          itemBuilder: (context, index) {
+                            final cell = unlockedCells[index];
+                            return _ProductionItem(
+                              key: index == 0 ? TutorialController.productionCellKey : null,
+                              cell: cell,
+                              appVersion: appVersion,
+                            );
+                          },
+                        ),
+                      );
+                    },
                   );
                 },
               ),
@@ -140,31 +148,30 @@ class _ProductionContentState extends State<ProductionContent> {
 }
 
 class _ProductionItem extends StatelessWidget {
-  const _ProductionItem({required this.cell, required this.entry, super.key});
+  const _ProductionItem({required this.cell, required this.appVersion, super.key});
   final CellModel cell;
-  final CellProductionEntry entry;
+  final AppVersionEnum appVersion;
 
   @override
   Widget build(BuildContext context) {
-    final color = context.color;
-    final l10n = context.l10n;
-
     final cellId = cell.cellId;
     if (cellId == null) return const SizedBox.shrink();
 
-    final pps = entry.productionPPS(cellId);
-    final productionRateLabel = pps.format(compact: true);
-    final atMaxAcceleration = entry.accelerationLevel >= GameBalance.maxAccelerationLevel;
-    final accelerationCost = atMaxAcceleration
-        ? BigNumber.zero()
-        : GameBalance.calculateAccelerationUpgradeCost(cellId.order, entry.accelerationLevel);
-    final costLabel = atMaxAcceleration ? l10n.valueUnavailable : accelerationCost.format(compact: true);
-
-    return BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
-      selector: (state) => state.appVersion,
-      builder: (context, appVersion) {
+    return BlocSelector<CellsBloc, CellsState, CellProductionEntry>(
+      selector: (state) => state.productionByCellId[cell.id] ?? CellProductionEntry.initial(cell.id),
+      builder: (context, entry) {
+        final color = context.color;
+        final l10n = context.l10n;
+        final pps = entry.productionPPS(cellId);
+        final productionRateLabel = pps.format(compact: true);
+        final atMaxAcceleration = entry.accelerationLevel >= GameBalance.maxAccelerationLevel;
+        final accelerationCost = atMaxAcceleration
+            ? BigNumber.zero()
+            : GameBalance.calculateAccelerationUpgradeCost(cellId.order, entry.accelerationLevel);
+        final costLabel = atMaxAcceleration ? l10n.valueUnavailable : accelerationCost.format(compact: true);
         final isDesk = appVersion == AppVersionEnum.desk;
         final isTablet = appVersion == AppVersionEnum.tablet;
+
         return Container(
           decoration: BoxDecoration(
             color: color.background.withValues(alpha: 0.2),
@@ -216,6 +223,7 @@ class _ProductionItem extends StatelessWidget {
                 const SizedBox(height: 4),
                 _buildAccelerateButton(
                   context,
+                  appVersion: appVersion,
                   label: l10n.accelerate,
                   costLabel: costLabel,
                   onTap: atMaxAcceleration
@@ -231,6 +239,7 @@ class _ProductionItem extends StatelessWidget {
                 ),
                 _buildAccelerateButton(
                   context,
+                  appVersion: appVersion,
                   label: l10n.accelerateMax,
                   costLabel: atMaxAcceleration ? l10n.valueUnavailable : '',
                   accelerateMax: true,
@@ -248,6 +257,7 @@ class _ProductionItem extends StatelessWidget {
 
   Widget _buildAccelerateButton(
     BuildContext context, {
+    required AppVersionEnum appVersion,
     required String label,
     required String costLabel,
     required VoidCallback? onTap,
@@ -255,53 +265,47 @@ class _ProductionItem extends StatelessWidget {
   }) {
     final color = context.color;
     final unavailable = context.l10n.valueUnavailable;
-    return BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
-      selector: (state) => state.appVersion,
-      builder: (context, appVersion) {
-        final isDesk = appVersion == AppVersionEnum.desk;
-        final isTablet = appVersion == AppVersionEnum.tablet;
-        final verticalPadding = isDesk ? 8.0 : 2.0;
-        final borderRadius = isDesk
-            ? 8.0
-            : isTablet
-            ? 6.0
-            : 4.0;
-
-        return GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(vertical: verticalPadding, horizontal: 4),
-            decoration: BoxDecoration(
-              color: color.background.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(borderRadius),
-              border: Border.all(color: color.primary.withValues(alpha: 0.14)),
+    final isDesk = appVersion == AppVersionEnum.desk;
+    final isTablet = appVersion == AppVersionEnum.tablet;
+    final verticalPadding = isDesk ? 8.0 : 2.0;
+    final borderRadius = isDesk
+        ? 8.0
+        : isTablet
+        ? 6.0
+        : 4.0;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(vertical: verticalPadding, horizontal: 4),
+        decoration: BoxDecoration(
+          color: color.background.withValues(alpha: 0.45),
+          borderRadius: BorderRadius.circular(borderRadius),
+          border: Border.all(color: color.primary.withValues(alpha: 0.14)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const SizedBox(width: 3),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.styles.productionButtonLabel,
+              ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(width: 3),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.styles.productionButtonLabel,
-                  ),
-                ),
-                if (costLabel == unavailable || !accelerateMax) const SizedBox(width: 4),
-                Text(
-                  costLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.styles.productionButtonCost,
-                ),
-                const EnergyIcon(),
-              ],
+            if (costLabel == unavailable || !accelerateMax) const SizedBox(width: 4),
+            Text(
+              costLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.styles.productionButtonCost,
             ),
-          ),
-        );
-      },
+            const EnergyIcon(),
+          ],
+        ),
+      ),
     );
   }
 }

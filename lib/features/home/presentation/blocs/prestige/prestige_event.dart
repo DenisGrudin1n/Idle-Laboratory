@@ -6,4 +6,5 @@ class PrestigeEvent with _$PrestigeEvent {
   const factory PrestigeEvent.start() = _Start;
   const factory PrestigeEvent.prestige() = _Prestige;
   const factory PrestigeEvent.resetPrestige() = _ResetPrestige;
+  const factory PrestigeEvent.setWatching({required bool watching}) = _SetWatching;
 }

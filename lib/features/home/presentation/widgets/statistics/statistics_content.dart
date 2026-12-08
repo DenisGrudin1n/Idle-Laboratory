@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/cell_id.dart';
 import 'package:idle_laboratory/core/enums/research_material_id.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/extensions/cell_id_ext.dart';
+import 'package:idle_laboratory/core/extensions/cell_name_l10n_ext.dart';
 import 'package:idle_laboratory/core/extensions/research_material_l10n_ext.dart';
 import 'package:idle_laboratory/core/extensions/statistics_formatters_ext.dart';
 import 'package:idle_laboratory/core/utils/big_number.dart';
 import 'package:idle_laboratory/core/widgets/app_scrollbar.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
-import 'package:idle_laboratory/features/home/presentation/blocs/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/settings/settings_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/statistics/statistics_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/statistics/statistics_expandable_row.dart';
@@ -136,13 +137,11 @@ class _TimeSection extends StatelessWidget {
   }
 }
 
-typedef _EnergyView = ({
+typedef _EnergyLifetimeView = ({
   BigNumber lifetimeGenerated,
   BigNumber lifetimeSpent,
   BigNumber peakEnergy,
   BigNumber peakEps,
-  BigNumber currentEnergy,
-  BigNumber currentEps,
   BigNumber thisRun,
 });
 
@@ -155,59 +154,71 @@ class _EnergySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocSelector<StatisticsBloc, StatisticsState, _EnergyView>(
-      selector: (state) => (
-        lifetimeGenerated: state.stats.lifetimeEnergyGenerated,
-        lifetimeSpent: state.stats.lifetimeEnergySpent,
-        peakEnergy: state.stats.peakEnergy,
-        peakEps: state.stats.peakEps,
-        currentEnergy: state.currentEnergy,
-        currentEps: state.currentEps,
-        thisRun: state.stats.energyEarnedThisPrestigeRun,
-      ),
-      builder: (context, view) {
-        return StatisticsSection(
-          title: l10n.statsSectionEnergy,
-          isMobile: isMobile,
-          children: [
-            StatisticsRow(
-              label: l10n.statsLifetimeEnergyGenerated,
-              value: view.lifetimeGenerated.statValue(useScientific: useScientific),
-              isMobile: isMobile,
-            ),
-            StatisticsRow(
-              label: l10n.statsLifetimeEnergySpent,
-              value: view.lifetimeSpent.statValue(useScientific: useScientific),
-              isMobile: isMobile,
-            ),
-            StatisticsRow(
-              label: l10n.statsPeakEnergy,
-              value: view.peakEnergy.statValue(useScientific: useScientific),
-              isMobile: isMobile,
-            ),
-            StatisticsRow(
-              label: l10n.statsPeakEps,
-              value: view.peakEps.statValue(useScientific: useScientific),
-              isMobile: isMobile,
-            ),
-            StatisticsRow(
-              label: l10n.statsCurrentEnergy,
-              value: view.currentEnergy.statValue(useScientific: useScientific),
-              isMobile: isMobile,
-            ),
-            StatisticsRow(
-              label: l10n.statsCurrentEps,
-              value: view.currentEps.statValue(useScientific: useScientific),
-              isMobile: isMobile,
-            ),
-            StatisticsRow(
-              label: l10n.statsEnergyThisPrestigeRun,
-              value: view.thisRun.statValue(useScientific: useScientific),
-              isMobile: isMobile,
-            ),
-          ],
-        );
-      },
+    return StatisticsSection(
+      title: l10n.statsSectionEnergy,
+      isMobile: isMobile,
+      children: [
+        BlocSelector<StatisticsBloc, StatisticsState, _EnergyLifetimeView>(
+          selector: (state) => (
+            lifetimeGenerated: state.stats.lifetimeEnergyGenerated,
+            lifetimeSpent: state.stats.lifetimeEnergySpent,
+            peakEnergy: state.stats.peakEnergy,
+            peakEps: state.stats.peakEps,
+            thisRun: state.stats.energyEarnedThisPrestigeRun,
+          ),
+          builder: (context, view) {
+            return Column(
+              children: [
+                StatisticsRow(
+                  label: l10n.statsLifetimeEnergyGenerated,
+                  value: view.lifetimeGenerated.statValue(useScientific: useScientific),
+                  isMobile: isMobile,
+                ),
+                StatisticsRow(
+                  label: l10n.statsLifetimeEnergySpent,
+                  value: view.lifetimeSpent.statValue(useScientific: useScientific),
+                  isMobile: isMobile,
+                ),
+                StatisticsRow(
+                  label: l10n.statsPeakEnergy,
+                  value: view.peakEnergy.statValue(useScientific: useScientific),
+                  isMobile: isMobile,
+                ),
+                StatisticsRow(
+                  label: l10n.statsPeakEps,
+                  value: view.peakEps.statValue(useScientific: useScientific),
+                  isMobile: isMobile,
+                ),
+                StatisticsRow(
+                  label: l10n.statsEnergyThisPrestigeRun,
+                  value: view.thisRun.statValue(useScientific: useScientific),
+                  isMobile: isMobile,
+                ),
+              ],
+            );
+          },
+        ),
+        BlocSelector<StatisticsBloc, StatisticsState, (BigNumber, BigNumber)>(
+          selector: (state) => (state.currentEnergy, state.currentEps),
+          builder: (context, live) {
+            final (currentEnergy, currentEps) = live;
+            return Column(
+              children: [
+                StatisticsRow(
+                  label: l10n.statsCurrentEnergy,
+                  value: currentEnergy.statValue(useScientific: useScientific),
+                  isMobile: isMobile,
+                ),
+                StatisticsRow(
+                  label: l10n.statsCurrentEps,
+                  value: currentEps.statValue(useScientific: useScientific),
+                  isMobile: isMobile,
+                ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }

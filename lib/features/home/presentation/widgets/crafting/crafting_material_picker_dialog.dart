@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
+import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/research_material_id.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/extensions/research_material_l10n_ext.dart';
@@ -36,37 +38,48 @@ class _CraftingMaterialPickerBody extends StatelessWidget {
           Text(l10n.storageInventoryOverview, style: context.styles.sectionHeaderDescription),
           const SizedBox(height: 12),
           Expanded(
-            child: BlocSelector<StorageBloc, StorageState, Map<ResearchMaterialId, int>>(
-              selector: (state) => state.inventory,
-              builder: (context, inventory) {
-                final stocked = ResearchMaterialId.values.where((m) => (inventory[m] ?? 0) > 0).toList();
+            child: BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
+              selector: (state) => state.appVersion,
+              builder: (context, appVersion) {
+                // Same density as pre-responsive layout on every breakpoint.
+                final crossAxisCount = switch (appVersion) {
+                  AppVersionEnum.mobile => 6,
+                  AppVersionEnum.tablet => 6,
+                  AppVersionEnum.desk => 6,
+                };
+                return BlocSelector<StorageBloc, StorageState, Map<ResearchMaterialId, int>>(
+                  selector: (state) => state.inventory,
+                  builder: (context, inventory) {
+                    final stocked = ResearchMaterialId.values.where((m) => (inventory[m] ?? 0) > 0).toList();
 
-                if (stocked.isEmpty && !allowClear) {
-                  return Center(
-                    child: Text(l10n.craftingSlotEmpty, style: context.styles.helperText, textAlign: TextAlign.center),
-                  );
-                }
-
-                return GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 6,
-                    childAspectRatio: 0.72,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                  ),
-                  itemCount: stocked.length + (allowClear ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (allowClear && index == 0) {
-                      return _ClearMaterialTile(onTap: () => Navigator.of(context).pop());
+                    if (stocked.isEmpty && !allowClear) {
+                      return Center(
+                        child: Text(l10n.craftingSlotEmpty, style: context.styles.helperText, textAlign: TextAlign.center),
+                      );
                     }
-                    final materialIndex = allowClear ? index - 1 : index;
-                    final materialId = stocked[materialIndex];
-                    final count = inventory[materialId] ?? 0;
 
-                    return _PickerMaterialTile(
-                      materialId: materialId,
-                      count: count,
-                      onSelected: () => Navigator.of(context).pop(materialId),
+                    return GridView.builder(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: crossAxisCount,
+                        childAspectRatio: 0.72,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
+                      ),
+                      itemCount: stocked.length + (allowClear ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (allowClear && index == 0) {
+                          return _ClearMaterialTile(onTap: () => Navigator.of(context).pop());
+                        }
+                        final materialIndex = allowClear ? index - 1 : index;
+                        final materialId = stocked[materialIndex];
+                        final count = inventory[materialId] ?? 0;
+
+                        return _PickerMaterialTile(
+                          materialId: materialId,
+                          count: count,
+                          onSelected: () => Navigator.of(context).pop(materialId),
+                        );
+                      },
                     );
                   },
                 );
