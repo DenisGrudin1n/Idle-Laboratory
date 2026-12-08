@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
+import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/cell_id.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/extensions/cell_model_ext.dart';
@@ -11,14 +13,16 @@ import 'package:idle_laboratory/features/home/domain/models/cell_production_entr
 import 'package:idle_laboratory/features/home/presentation/blocs/cells/cells_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/cells/animated_cell_graphic.dart';
 
-Future<CellId?> showCraftingCellPickerDialog(BuildContext context, {required bool allowClear}) =>
-    AppDialog.show<CellId?>(
-      context,
-      maxWidth: 560,
-      padding: const EdgeInsets.all(14),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-      child: _CraftingCellPickerBody(allowClear: allowClear),
-    );
+Future<CellId?> showCraftingCellPickerDialog(BuildContext context, {required bool allowClear}) {
+  context.read<CellsBloc>().add(const CellsEvent.syncProductionSnapshot());
+  return AppDialog.show<CellId?>(
+    context,
+    maxWidth: 560,
+    padding: const EdgeInsets.all(14),
+    insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+    child: _CraftingCellPickerBody(allowClear: allowClear),
+  );
+}
 
 class _CraftingCellPickerBody extends StatelessWidget {
   const _CraftingCellPickerBody({required this.allowClear});
@@ -38,37 +42,48 @@ class _CraftingCellPickerBody extends StatelessWidget {
           Text(l10n.craftingSelectCellOverview, style: context.styles.sectionHeaderDescription),
           const SizedBox(height: 12),
           Expanded(
-            child: BlocSelector<CellsBloc, CellsState, (List<CellModel>, Map<String, CellProductionEntry>)>(
-              selector: (state) => (state.cells, state.productionByCellId),
-              builder: (context, data) {
-                final unlocked = data.$1.where((c) => !c.isLocked).toList();
-                if (unlocked.isEmpty && !allowClear) {
-                  return Center(
-                    child: Text(l10n.unlockMoreCells, style: context.styles.helperText, textAlign: TextAlign.center),
-                  );
-                }
-                return GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    childAspectRatio: 0.72,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                  ),
-                  itemCount: unlocked.length + (allowClear ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (allowClear && index == 0) {
-                      return _ClearCellTile(onTap: () => Navigator.of(context).pop());
+            child: BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
+              selector: (state) => state.appVersion,
+              builder: (context, appVersion) {
+                // Same density as pre-responsive layout on every breakpoint.
+                final crossAxisCount = switch (appVersion) {
+                  AppVersionEnum.mobile => 4,
+                  AppVersionEnum.tablet => 4,
+                  AppVersionEnum.desk => 4,
+                };
+                return BlocSelector<CellsBloc, CellsState, (List<CellModel>, Map<String, CellProductionEntry>)>(
+                  selector: (state) => (state.cells, state.productionByCellId),
+                  builder: (context, data) {
+                    final unlocked = data.$1.where((c) => !c.isLocked).toList();
+                    if (unlocked.isEmpty && !allowClear) {
+                      return Center(
+                        child: Text(l10n.unlockMoreCells, style: context.styles.helperText, textAlign: TextAlign.center),
+                      );
                     }
-                    final cellIndex = allowClear ? index - 1 : index;
-                    final cell = unlocked[cellIndex];
-                    final cellId = cell.cellId;
-                    if (cellId == null) return const SizedBox.shrink();
-                    final entry = data.$2[cell.id] ?? CellProductionEntry.initial(cell.id);
-                    return _PickerCellTile(
-                      cell: cell,
-                      cellId: cellId,
-                      entry: entry,
-                      onSelected: () => Navigator.of(context).pop(cellId),
+                    return GridView.builder(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: crossAxisCount,
+                        childAspectRatio: 0.72,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                      ),
+                      itemCount: unlocked.length + (allowClear ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (allowClear && index == 0) {
+                          return _ClearCellTile(onTap: () => Navigator.of(context).pop());
+                        }
+                        final cellIndex = allowClear ? index - 1 : index;
+                        final cell = unlocked[cellIndex];
+                        final cellId = cell.cellId;
+                        if (cellId == null) return const SizedBox.shrink();
+                        final entry = data.$2[cell.id] ?? CellProductionEntry.initial(cell.id);
+                        return _PickerCellTile(
+                          cell: cell,
+                          cellId: cellId,
+                          entry: entry,
+                          onSelected: () => Navigator.of(context).pop(cellId),
+                        );
+                      },
                     );
                   },
                 );

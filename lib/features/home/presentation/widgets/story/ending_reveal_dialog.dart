@@ -19,7 +19,7 @@ class EndingRevealDialog extends StatelessWidget {
   static Future<void> show(BuildContext context) {
     return showGeneralDialog<void>(
       context: context,
-      barrierLabel: 'EndingReveal',
+      barrierLabel: context.l10n.endingRevealDialogBarrierLabel,
       barrierColor: context.color.darkMatterSingularityColor.withValues(alpha: 0.72),
       transitionDuration: const Duration(milliseconds: 550),
       pageBuilder: (context, animation, secondaryAnimation) => const EndingRevealDialog(),

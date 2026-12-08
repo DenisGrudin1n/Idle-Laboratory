@@ -66,7 +66,11 @@ class TutorialController {
         padding: EdgeInsets.only(right: skipGap, bottom: skipGap),
         child: Text(
           l10n.tutorialSkip,
-          style: styles.compactAccentValue.copyWith(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+          style: styles.compactAccentValue.copyWith(
+            color: context.color.titleText,
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
         ),
       ),
       onFinish: onFinish,

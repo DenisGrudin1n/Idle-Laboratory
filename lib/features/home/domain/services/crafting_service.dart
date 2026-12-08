@@ -45,6 +45,9 @@ class CraftingService {
 
   int get reactionDurationSeconds => GameBalance.craftingDurationSeconds;
 
+  /// Clamps craft batch size to the allowed range.
+  int normalizeQuantity(int quantity) => quantity.clamp(1, GameBalance.craftingMaxTargetQuantity);
+
   /// Batch energy cost shown in the crafting panel and charged across [quantity] units.
   int energyCostFor(int quantity) => GameBalance.craftingEnergyCostPerUnit * quantity;
 
@@ -100,17 +103,18 @@ class CraftingService {
     ResearchMaterialId? reagent1Id,
     ResearchMaterialId? reagent2Id,
   }) {
-    if (currentReaction.isCrafting || quantity <= 0) return false;
+    final batch = normalizeQuantity(quantity);
+    if (currentReaction.isCrafting || batch <= 0) return false;
     final output = outputFor(cellId: cellId, reagent1Id: reagent1Id, reagent2Id: reagent2Id);
     if (output == null) return false;
-    if (validate(quantity: quantity, cellId: cellId, reagent1Id: reagent1Id, reagent2Id: reagent2Id) != null) {
+    if (validate(quantity: batch, cellId: cellId, reagent1Id: reagent1Id, reagent2Id: reagent2Id) != null) {
       return false;
     }
 
     _reactionSubject.add(
       CraftingReactionModel(
         isCrafting: true,
-        remaining: quantity,
+        remaining: batch,
         outputId: output,
         cellId: cellId,
         reagent1Id: reagent1Id,

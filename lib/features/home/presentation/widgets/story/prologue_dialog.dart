@@ -26,7 +26,7 @@ class PrologueDialog extends StatefulWidget {
     return Navigator.of(context, rootNavigator: true).push<void>(
       PageRouteBuilder<void>(
         opaque: false,
-        barrierLabel: 'Prologue',
+        barrierLabel: context.l10n.prologueDialogBarrierLabel,
         barrierColor: context.color.darkMatterSingularityColor.withValues(alpha: 0.78),
         transitionDuration: const Duration(milliseconds: 3800),
         reverseTransitionDuration: Duration.zero,

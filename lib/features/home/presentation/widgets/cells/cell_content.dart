@@ -4,13 +4,47 @@ import 'package:idle_laboratory/core/enums/cells_tab.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/extensions/cells_tab_l10n_ext.dart';
 import 'package:idle_laboratory/core/widgets/top_navigation_bar.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/cells/cells_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/prestige/prestige_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_controller.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/cells/energy_cells_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/production/production_content.dart';
 
-class CellContent extends StatelessWidget {
+class CellContent extends StatefulWidget {
   const CellContent({super.key});
+
+  @override
+  State<CellContent> createState() => _CellContentState();
+}
+
+class _CellContentState extends State<CellContent> {
+  CellsBloc? _cellsBloc;
+  PrestigeBloc? _prestigeBloc;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final cellsBloc = context.read<CellsBloc>();
+    if (!identical(_cellsBloc, cellsBloc)) {
+      _cellsBloc?.add(const CellsEvent.setWatching(watching: false));
+      _cellsBloc = cellsBloc;
+      cellsBloc.add(const CellsEvent.setWatching(watching: true));
+    }
+    final prestigeBloc = context.read<PrestigeBloc>();
+    if (!identical(_prestigeBloc, prestigeBloc)) {
+      _prestigeBloc?.add(const PrestigeEvent.setWatching(watching: false));
+      _prestigeBloc = prestigeBloc;
+      prestigeBloc.add(const PrestigeEvent.setWatching(watching: true));
+    }
+  }
+
+  @override
+  void dispose() {
+    _cellsBloc?.add(const CellsEvent.setWatching(watching: false));
+    _prestigeBloc?.add(const PrestigeEvent.setWatching(watching: false));
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => BlocListener<NavigationBloc, NavigationState>(

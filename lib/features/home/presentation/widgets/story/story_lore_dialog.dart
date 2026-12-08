@@ -23,7 +23,7 @@ class StoryLoreDialog extends StatelessWidget {
   static Future<void> show(BuildContext context, {required StoryBeatId beat}) {
     return showGeneralDialog<void>(
       context: context,
-      barrierLabel: 'StoryLore',
+      barrierLabel: context.l10n.storyLoreDialogBarrierLabel,
       barrierColor: OverlayConstants.dimBarrier(),
       transitionDuration: const Duration(milliseconds: 350),
       pageBuilder: (context, animation, secondaryAnimation) => StoryLoreDialog(beat: beat),

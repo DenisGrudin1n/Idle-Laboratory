@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
+import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/research_material_id.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
@@ -44,29 +46,40 @@ class _StorageContentState extends State<StorageContent> {
             Text(l10n.storageInventoryOverview, style: context.styles.compactValue),
             const SizedBox(height: 16),
             Expanded(
-              child: BlocSelector<StorageBloc, StorageState, Map<ResearchMaterialId, int>>(
-                selector: (state) => state.inventory,
-                builder: (context, inventory) => AppScrollbar(
-                  controller: _scrollController,
-                  child: GridView.builder(
-                    controller: _scrollController,
-                    padding: EdgeInsets.zero,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 6,
-                      childAspectRatio: 0.72,
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 10,
+              child: BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
+                selector: (state) => state.appVersion,
+                builder: (context, appVersion) {
+                  // Same density as pre-responsive layout on every breakpoint.
+                  final crossAxisCount = switch (appVersion) {
+                    AppVersionEnum.mobile => 6,
+                    AppVersionEnum.tablet => 6,
+                    AppVersionEnum.desk => 6,
+                  };
+                  return BlocSelector<StorageBloc, StorageState, Map<ResearchMaterialId, int>>(
+                    selector: (state) => state.inventory,
+                    builder: (context, inventory) => AppScrollbar(
+                      controller: _scrollController,
+                      child: GridView.builder(
+                        controller: _scrollController,
+                        padding: EdgeInsets.zero,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: crossAxisCount,
+                          childAspectRatio: 0.72,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                        ),
+                        itemCount: _materials.length,
+                        itemBuilder: (context, index) {
+                          final materialId = _materials[index];
+                          return StorageMaterialTile(
+                            materialId: materialId,
+                            count: inventory[materialId] ?? 0,
+                          );
+                        },
+                      ),
                     ),
-                    itemCount: _materials.length,
-                    itemBuilder: (context, index) {
-                      final materialId = _materials[index];
-                      return StorageMaterialTile(
-                        materialId: materialId,
-                        count: inventory[materialId] ?? 0,
-                      );
-                    },
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ],

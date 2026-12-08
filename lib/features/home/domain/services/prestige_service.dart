@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:developer' as developer;
+
 import 'package:idle_laboratory/core/constants/game_balance.dart';
+import 'package:idle_laboratory/core/constants/persistence_labels.dart';
 import 'package:idle_laboratory/core/exceptions/game_exceptions.dart';
 import 'package:idle_laboratory/core/utils/big_number.dart';
 import 'package:idle_laboratory/features/home/data/repositories/prestige_repository.dart';
@@ -24,6 +27,10 @@ class PrestigeService {
   final PublishSubject<void> _runResetSubject = PublishSubject<void>();
   StreamSubscription<BigNumber>? _energySubscription;
 
+  /// Optional awaited handlers for run-scoped services that cannot depend on this
+  /// service directly (DI cycle). Registered by [CellsService] after construction.
+  final List<Future<void> Function()> _runResetHandlers = [];
+
   Stream<PrestigeStateModel> get prestigeState$ => _prestigeStateSubject.stream;
 
   /// Fires after prestige or a full prestige reset; run-scoped services that
@@ -31,9 +38,17 @@ class PrestigeService {
   Stream<void> get runReset$ => _runResetSubject.stream;
   PrestigeStateModel get currentState => _prestigeStateSubject.value;
 
-  void _initializeState() => _loadState()
-      .then(_prestigeStateSubject.add)
-      .catchError((_) => _prestigeStateSubject.add(PrestigeStateModel.initial()));
+  void registerRunResetHandler(Future<void> Function() handler) => _runResetHandlers.add(handler);
+
+  void _initializeState() => _loadState().then(_prestigeStateSubject.add).catchError((Object error, StackTrace stackTrace) {
+        developer.log(
+          'Prestige state load failed; using initial state',
+          name: 'idle_laboratory',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        _prestigeStateSubject.add(PrestigeStateModel.initial());
+      });
 
   void start() {
     _energySubscription?.cancel();
@@ -66,8 +81,11 @@ class PrestigeService {
       newTotalMultiplier: newState.totalMultiplier,
     );
     _prestigeStateSubject.add(newState);
-    _resetRun();
-    await saveState(newState);
+    await _resetRun();
+    await Future.wait([
+      saveState(newState),
+      _statisticsService.save(),
+    ]);
   }
 
   BigNumber getEffectiveMultiplier() => currentState.totalMultiplier;
@@ -95,28 +113,35 @@ class PrestigeService {
   }
 
   Future<void> saveState([PrestigeStateModel? state]) => guardAsync(() async {
-    final s = state ?? currentState;
-    await _prestigeRepository.saveTotalMultiplier(s.totalMultiplier);
-    await _prestigeRepository.saveCurrentThreshold(s.currentThreshold);
-    await _prestigeRepository.savePrestigeCount(s.prestigeCount);
-  });
+        final s = state ?? currentState;
+        await _prestigeRepository.saveTotalMultiplier(s.totalMultiplier);
+        await _prestigeRepository.saveCurrentThreshold(s.currentThreshold);
+        await _prestigeRepository.savePrestigeCount(s.prestigeCount);
+      });
 
   Future<void> reset() => guardAsync(() async {
-    final initialState = PrestigeStateModel.initial();
-    _prestigeStateSubject.add(initialState);
-    _resetRun();
-    await saveState(initialState);
-  });
+        final initialState = PrestigeStateModel.initial();
+        _prestigeStateSubject.add(initialState);
+        await _resetRun();
+        await Future.wait([
+          saveState(initialState),
+          _statisticsService.save(),
+        ]);
+      });
 
-  void _resetRun() {
-    _energyService.reset();
+  Future<void> _resetRun() async {
+    await _energyService.reset();
     _statisticsService.resetRun();
+    if (_runResetHandlers.isNotEmpty) {
+      await Future.wait(_runResetHandlers.map((handler) => handler()));
+    }
     _runResetSubject.add(null);
   }
 
   @disposeMethod
   void dispose() {
     _energySubscription?.cancel();
+    fireAndForget(saveState(), label: PersistenceLabels.prestigeDispose);
     _prestigeStateSubject.close();
     _runResetSubject.close();
   }

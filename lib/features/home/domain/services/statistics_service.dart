@@ -267,12 +267,19 @@ class StatisticsService {
   }
 
   void _recordProductionLevelUps(int levels, {required int totalProductionLevels}) {
-    if (levels <= 0 && totalProductionLevels <= current.peakTotalProductionLevels) return;
+    // Count explicit accelerates, but never let lifetime sit below the live unlocked
+    // total — each unlocked cell starts at accel lvl 1, so that baseline is real progress.
+    final nextLifetime = current.lifetimeProductionLevelUps + (levels > 0 ? levels : 0);
+    final lifetime = nextLifetime < totalProductionLevels ? totalProductionLevels : nextLifetime;
+    final peak = totalProductionLevels > current.peakTotalProductionLevels
+        ? totalProductionLevels
+        : current.peakTotalProductionLevels;
+    if (lifetime == current.lifetimeProductionLevelUps && peak == current.peakTotalProductionLevels) {
+      return;
+    }
     final next = current.copyWith(
-      lifetimeProductionLevelUps: current.lifetimeProductionLevelUps + (levels > 0 ? levels : 0),
-      peakTotalProductionLevels: totalProductionLevels > current.peakTotalProductionLevels
-          ? totalProductionLevels
-          : current.peakTotalProductionLevels,
+      lifetimeProductionLevelUps: lifetime,
+      peakTotalProductionLevels: peak,
     );
     _emit(next, urgent: true);
     _scheduleSave();

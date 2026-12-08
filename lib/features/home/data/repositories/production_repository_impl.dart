@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:idle_laboratory/core/constants/storage_keys.dart';
 import 'package:idle_laboratory/core/exceptions/game_exceptions.dart';
@@ -22,7 +23,14 @@ class ProductionRepositoryImpl implements ProductionRepository {
           try {
             final entry = CellProductionEntry.fromJson(item as Map<String, dynamic>);
             if (entry.cellId.isNotEmpty) map[entry.cellId] = entry;
-          } catch (_) {}
+          } catch (error, stackTrace) {
+            developer.log(
+              'Skipping corrupt production entry',
+              name: 'idle_laboratory',
+              error: error,
+              stackTrace: stackTrace,
+            );
+          }
         }
         return map.isEmpty ? null : map;
       });

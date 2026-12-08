@@ -23,6 +23,8 @@ StoryLoreBloc _createStoryLoreBloc() {
   final storyLoreService = _MockStoryLoreService();
   when(() => storyLoreService.isBeatSeen(any())).thenReturn(false);
   when(storyLoreService.isEndingSeen).thenReturn(false);
+  when(() => storyLoreService.milestoneBeats$).thenAnswer((_) => const Stream<StoryBeatId>.empty());
+  when(() => storyLoreService.endingTrigger$).thenAnswer((_) => const Stream<void>.empty());
   return StoryLoreBloc(storyLoreService);
 }
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:idle_laboratory/core/constants/game_balance.dart';
 import 'package:idle_laboratory/core/constants/persistence_labels.dart';
@@ -18,7 +19,7 @@ class StorageService {
   final StorageRepository _storageRepository;
 
   final BehaviorSubject<StorageInventoryModel> _inventorySubject =
-      BehaviorSubject<StorageInventoryModel>();
+      BehaviorSubject<StorageInventoryModel>.seeded(StorageInventoryModel.empty());
 
   Stream<StorageInventoryModel> get inventoryModel$ => _inventorySubject.stream;
   Stream<Map<ResearchMaterialId, int>> get inventory$ =>
@@ -29,8 +30,17 @@ class StorageService {
   StorageInventoryModel? _pendingInventoryToSave;
 
   Future<void> _init() async {
-    final savedModel = await _storageRepository.getSavedInventory();
-    _inventorySubject.add(savedModel ?? StorageInventoryModel.empty());
+    try {
+      final savedModel = await _storageRepository.getSavedInventory();
+      _inventorySubject.add(savedModel ?? StorageInventoryModel.empty());
+    } catch (error, stackTrace) {
+      developer.log(
+        'Inventory load failed; keeping empty inventory',
+        name: 'idle_laboratory',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   void addMaterial(ResearchMaterialId materialId, {int count = 1}) {
@@ -79,20 +89,12 @@ class StorageService {
     });
   }
 
-  /// Flushes a pending throttled save immediately (lifecycle pause / dispose).
+  /// Persists current inventory immediately (lifecycle pause / dispose).
   Future<void> saveInventory() async {
-    final pending = _pendingInventoryToSave;
-    if (pending == null) return;
     _pendingInventoryToSave = null;
     _saveTimer?.cancel();
     _saveTimer = null;
-    await _storageRepository.saveInventory(pending);
-  }
-
-  void reset() {
-    final emptyModel = StorageInventoryModel.empty();
-    _inventorySubject.add(emptyModel);
-    fireAndForget(_storageRepository.saveInventory(emptyModel), label: PersistenceLabels.inventoryReset);
+    await _storageRepository.saveInventory(_inventorySubject.value);
   }
 
   @disposeMethod

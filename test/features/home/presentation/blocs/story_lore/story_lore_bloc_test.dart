@@ -23,12 +23,14 @@ void main() {
     when(() => storyLoreService.resetBeat(any())).thenAnswer((_) async {});
     when(() => storyLoreService.resetEndingSeen()).thenAnswer((_) async {});
     when(() => storyLoreService.debugReplayEnding()).thenAnswer((_) async {});
+    when(() => storyLoreService.milestoneBeats$).thenAnswer((_) => const Stream<StoryBeatId>.empty());
+    when(() => storyLoreService.endingTrigger$).thenAnswer((_) => const Stream<void>.empty());
   });
 
   StoryLoreBloc buildBloc() => StoryLoreBloc(storyLoreService);
 
-  test('darkMatterUnlocked queues beat when not seen', () {
-    final bloc = buildBloc()..add(const StoryLoreEvent.darkMatterUnlocked());
+  test('milestoneReached queues beat when not seen', () {
+    final bloc = buildBloc()..add(const StoryLoreEvent.milestoneReached(StoryBeatId.darkMatterUnlocked));
 
     expectLater(
       bloc.stream,
@@ -42,15 +44,15 @@ void main() {
     );
   });
 
-  test('darkMatterUnlocked is ignored when already seen', () async {
+  test('milestoneReached is ignored when already seen', () async {
     when(() => storyLoreService.isBeatSeen(StoryBeatId.darkMatterUnlocked)).thenReturn(true);
-    final bloc = buildBloc()..add(const StoryLoreEvent.darkMatterUnlocked());
+    final bloc = buildBloc()..add(const StoryLoreEvent.milestoneReached(StoryBeatId.darkMatterUnlocked));
     await Future<void>.delayed(Duration.zero);
     expect(bloc.state.pendingBeat, isNull);
   });
 
   test('beatDismissed marks beat seen and clears pending', () async {
-    final bloc = buildBloc()..add(const StoryLoreEvent.bloodDropCrafted());
+    final bloc = buildBloc()..add(const StoryLoreEvent.milestoneReached(StoryBeatId.firstBloodDrop));
     await Future<void>.delayed(Duration.zero);
     bloc.add(const StoryLoreEvent.beatDismissed());
     await Future<void>.delayed(Duration.zero);
@@ -71,8 +73,8 @@ void main() {
     expect(bloc.state.seenBeats[StoryBeatId.abyssalHeartCrafted], isFalse);
   });
 
-  test('bloodstoneCrafted sets pendingEndingPlay when not seen', () {
-    final bloc = buildBloc()..add(const StoryLoreEvent.bloodstoneCrafted());
+  test('endingTriggered sets pendingEndingPlay when not seen', () {
+    final bloc = buildBloc()..add(const StoryLoreEvent.endingTriggered());
 
     expectLater(
       bloc.stream,
@@ -85,7 +87,7 @@ void main() {
   });
 
   test('endingSequenceCompleted marks ending seen', () async {
-    final bloc = buildBloc()..add(const StoryLoreEvent.bloodstoneCrafted());
+    final bloc = buildBloc()..add(const StoryLoreEvent.endingTriggered());
     await Future<void>.delayed(Duration.zero);
     bloc.add(const StoryLoreEvent.endingSequenceCompleted());
     await Future<void>.delayed(Duration.zero);

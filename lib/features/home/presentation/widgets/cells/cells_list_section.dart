@@ -6,6 +6,7 @@ import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/extensions/cell_model_ext.dart';
 import 'package:idle_laboratory/core/extensions/cell_name_l10n_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
+import 'package:idle_laboratory/core/utils/big_number.dart';
 import 'package:idle_laboratory/core/widgets/app_border_container.dart';
 import 'package:idle_laboratory/core/widgets/app_divider.dart';
 import 'package:idle_laboratory/core/widgets/app_scrollbar.dart';
@@ -123,7 +124,7 @@ class _CellItem extends StatelessWidget {
                         Icon(Icons.arrow_upward, color: context.color.green, size: 10),
                         const SizedBox(width: 2),
                         Text(
-                          l10n.ratePerUnit(cell.energyPerSecond ?? '0.0', l10n.sec),
+                          l10n.ratePerUnit(cell.energyPerSecond ?? BigNumber.zero().format(compact: true), l10n.sec),
                           style: context.styles.compactAccentValue,
                         ),
                       ],

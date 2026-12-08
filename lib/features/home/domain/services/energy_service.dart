@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:developer' as developer;
+
 import 'package:idle_laboratory/core/constants/game_balance.dart';
 import 'package:idle_laboratory/core/constants/game_constants.dart';
 import 'package:idle_laboratory/core/constants/persistence_labels.dart';
@@ -34,8 +36,17 @@ class EnergyService {
   }
 
   Future<void> _loadEnergy() async {
-    final savedEnergy = await _energyRepository.getTotalEnergy();
-    if (savedEnergy != null) _energySubject.add(savedEnergy);
+    try {
+      final savedEnergy = await _energyRepository.getTotalEnergy();
+      if (savedEnergy != null) _energySubject.add(savedEnergy);
+    } catch (error, stackTrace) {
+      developer.log(
+        'Energy load failed; keeping seeded zero',
+        name: 'idle_laboratory',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   void start() {
@@ -82,10 +93,10 @@ class EnergyService {
     return true;
   }
 
-  void reset() {
+  Future<void> reset() async {
     _energySubject.add(BigNumber.zero());
     _epsSubject.add(BigNumber.zero());
-    fireAndForget(saveEnergy(), label: PersistenceLabels.energyReset);
+    await saveEnergy();
     start();
   }
 

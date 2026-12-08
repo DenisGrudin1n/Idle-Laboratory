@@ -10,12 +10,15 @@ class PersistenceLabels {
 
   static const cellsAutosave = 'cells autosave';
   static const cellsReset = 'cells reset save';
+  static const cellsDispose = 'cells dispose save';
   static const productionAutosave = 'production autosave';
   static const productionReset = 'production reset save';
+  static const productionDispose = 'production dispose save';
 
   static const inventoryAutosave = 'inventory autosave';
-  static const inventoryReset = 'inventory reset save';
   static const inventoryDispose = 'inventory dispose save';
+
+  static const prestigeDispose = 'prestige dispose save';
 
   static const statisticsLoad = 'statistics load';
   static const statisticsSessionStart = 'statistics session start';

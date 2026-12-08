@@ -24,7 +24,7 @@ class StorageMaterialTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = context.color;
     final l10n = context.l10n;
-    final countLabel = count > 0 ? l10n.craftingQuantityMultiplier(count) : '0';
+    final countLabel = l10n.craftingQuantityMultiplier(count);
 
     return Material(
       color: Colors.transparent,

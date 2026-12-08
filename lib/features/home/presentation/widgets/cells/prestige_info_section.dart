@@ -7,11 +7,12 @@ import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/core/utils/big_number.dart';
 import 'package:idle_laboratory/core/widgets/action_button.dart';
+import 'package:idle_laboratory/core/widgets/app_dialog.dart';
 import 'package:idle_laboratory/core/widgets/info_row.dart';
 import 'package:idle_laboratory/core/widgets/progress_bar_widget.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
 import 'package:idle_laboratory/core/widgets/section_header.dart';
-import 'package:idle_laboratory/features/home/presentation/blocs/cells/cells_bloc.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/energy/energy_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/prestige/prestige_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_controller.dart';
 
@@ -139,11 +140,11 @@ class _PrestigeProgressSection extends StatelessWidget {
         selector: (state) => state.prestigeState?.currentThreshold,
         builder: (context, threshold) {
           if (threshold == null) return const SizedBox.shrink();
-          return BlocSelector<CellsBloc, CellsState, BigNumber?>(
-            selector: (state) => state.totalEnergy,
+          return BlocSelector<EnergyBloc, EnergyState, BigNumber>(
+            selector: (state) => state.currentEnergy,
             builder: (context, totalEnergy) {
-              final currentEnergyText = totalEnergy?.format(compact: true) ?? '0.0';
-              final progress = totalEnergy != null ? totalEnergy.ratio(threshold, max: 1) : 0.0;
+              final currentEnergyText = totalEnergy.format(compact: true);
+              final progress = totalEnergy.ratio(threshold, max: 1);
               return Column(
                 children: [
                   InfoRow(label: l10n.totalEnergy, value: currentEnergyText, valueColor: context.color.titleText),
@@ -217,14 +218,35 @@ class _PrestigeResetButton extends StatelessWidget {
     child: InkWell(
       onTap: () async {
         final l10n = context.l10n;
-        final confirm = await showDialog<bool>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: Text(l10n.prestigeResetTitle),
-            content: Text(l10n.prestigeResetConfirm),
-            actions: [
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.cancel)),
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.reset)),
+        final confirm = await AppDialog.show<bool>(
+          context,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.prestigeResetTitle, style: context.styles.sectionHeaderTitle),
+              const SizedBox(height: 8),
+              Text(l10n.prestigeResetConfirm, style: context.styles.sectionHeaderDescription),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: ActionButton(
+                      icon: Icons.close,
+                      label: l10n.cancel,
+                      onTap: () => Navigator.of(context).pop(false),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ActionButton(
+                      icon: Icons.refresh,
+                      label: l10n.reset,
+                      onTap: () => Navigator.of(context).pop(true),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         );
