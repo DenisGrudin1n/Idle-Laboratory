@@ -5,7 +5,7 @@ import 'package:idle_laboratory/core/enums/research_material_id.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
-import 'package:idle_laboratory/features/home/presentation/blocs/storage/badge/storage_badge_cubit.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/storage/badge/storage_badge_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/storage/storage_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/research/research_material_slot_icon.dart';
 
@@ -56,7 +56,12 @@ class _StorageBadgeState extends State<StorageBadge> with SingleTickerProviderSt
     return BlocListener<StorageBloc, StorageState>(
       listenWhen: (prev, curr) => curr.lastAddedMaterial != null && curr.lastAddedTimestamp > prev.lastAddedTimestamp,
       listener: (context, state) {
-        context.read<StorageBadgeCubit>().showMaterial(state.lastAddedMaterial!, state.lastAddedTimestamp);
+        context.read<StorageBadgeBloc>().add(
+          StorageBadgeEvent.showMaterial(
+            materialId: state.lastAddedMaterial!,
+            timestamp: state.lastAddedTimestamp,
+          ),
+        );
         _controller.forward(from: 0);
       },
       child: AnimatedBuilder(
@@ -80,7 +85,7 @@ class _StorageBadgeState extends State<StorageBadge> with SingleTickerProviderSt
                 shouldShow = currentMainTab == MainNavigationTab.crafting;
               }
 
-              return BlocSelector<StorageBadgeCubit, StorageBadgeState, ResearchMaterialId?>(
+              return BlocSelector<StorageBadgeBloc, StorageBadgeState, ResearchMaterialId?>(
                 selector: (state) => state.materialId,
                 builder: (context, materialId) {
                   if (materialId == null || _controller.isDismissed || !shouldShow) return const SizedBox.shrink();

@@ -63,17 +63,13 @@ class _OverviewContentState extends State<OverviewContent> {
                     Text(l10n.overviewLoreTitle, style: context.styles.sectionHeaderTitle),
                     SizedBox(height: isMobile ? 12 : 16),
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         MagicianSprite(emotion: MagicianEmotion.kind, size: spriteSize),
                         SizedBox(width: isMobile ? 12 : 16),
                         Expanded(
                           child: Text(
                             l10n.overviewLoreBody,
-                            style: context.styles.bodyLabel.copyWith(
-                              fontWeight: FontWeight.w400,
-                              height: 1.45,
-                            ),
+                            style: context.styles.bodyLabel.copyWith(fontWeight: FontWeight.w400, height: 1.45),
                           ),
                         ),
                       ],
@@ -98,10 +94,7 @@ class _OverviewContentState extends State<OverviewContent> {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          Text(
-                            l10n.overviewQuestDesc,
-                            style: context.styles.compactValue.copyWith(height: 1.35),
-                          ),
+                          Text(l10n.overviewQuestDesc, style: context.styles.compactValue.copyWith(height: 1.35)),
                         ],
                       ),
                     ),
@@ -118,10 +111,7 @@ class _OverviewContentState extends State<OverviewContent> {
                     SizedBox(height: isMobile ? 8 : 10),
                     Text(
                       l10n.overviewTutorialDesc,
-                      style: context.styles.bodyLabel.copyWith(
-                        fontWeight: FontWeight.w400,
-                        height: 1.4,
-                      ),
+                      style: context.styles.bodyLabel.copyWith(fontWeight: FontWeight.w400, height: 1.4),
                     ),
                     SizedBox(height: isMobile ? 14 : 18),
                     Align(
@@ -131,10 +121,7 @@ class _OverviewContentState extends State<OverviewContent> {
                         label: l10n.overviewReplayTutorial,
                         iconSize: isMobile ? 16 : 18,
                         fontSize: isMobile ? 12 : 14,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: isMobile ? 14 : 18,
-                          vertical: isMobile ? 10 : 12,
-                        ),
+                        padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 18, vertical: isMobile ? 10 : 12),
                         onTap: () => _replayTutorial(context),
                       ),
                     ),

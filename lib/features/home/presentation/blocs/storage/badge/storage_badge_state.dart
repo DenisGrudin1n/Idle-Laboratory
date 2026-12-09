@@ -1,4 +1,4 @@
-part of 'storage_badge_cubit.dart';
+part of 'storage_badge_bloc.dart';
 
 @freezed
 abstract class StorageBadgeState with _$StorageBadgeState {

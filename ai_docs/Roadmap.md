@@ -96,14 +96,19 @@ This folder contains documentation, prompts, and roadmap details for the AI assi
 - [ ] **Configuration**: Placeholder for future settings (Audio, Notifications, Account management, etc.).
 
 ### 4. Achievements System
+- [x] **UI (Steam-style)**: Achievements tab list — locked rows dimmed, unlocked normal; unlock date; curated global unlock % (1 decimal). Preview unlocks in cubit until logic ships.
+- [ ] **Unlock logic + persistence**: Wire catalog conditions to game services; save unlocked + dates via SharedPreferences; remove preview seed data. Thresholds still balance placeholders.
+- [ ] **Global %**: Replace curated estimates with platform analytics / Play Games / Game Center when available (local-first game has no remote DB today).
 - [ ] **Platform Integration**: Research and plan for Google Play Games Services and Apple Game Center integration.
-- [ ] **Achievement List**:
-    - Reach `n` total energy.
-    - Reach `n` energy per second (EPS).
-    - Craft first of each cell/material type.
-    - Craft `n` total amount of a specific material.
-    - Complete tutorial.
-    - Watch final lore cutscene.
+- [x] **Achievement catalog** (no hidden; progressive marked **[P]**; numbers TBD):
+  - **Onboarding:** Apprentice’s First Spark; Lab Hours **[P]**; Still Breathing; Night Shift; I Know This Place
+  - **Energy:** Spark Collector **[P]**; River of EU **[P]**; Empty the Tank; Powers of Ten
+  - **Cells:** Sixteen Chambers; Basic Training **[P]**; Boiling Point; Living Code; Containment Breach; Into the Dark; Maxed Out; Favorite Child
+  - **Production:** Assembly Line **[P]**; Overclocked **[P]**; Dark Matter Factory; Idle Hands; Stockpile
+  - **Crafting:** First Reaction; Base Kit; Merge Addict **[P]**; Pay-As-You-Go; Cold Feet; Elemental Diplomacy; First Fork; Petri Dish Marathon; First Drop; Heart of the Deep; The Stone; Tree Climber **[P]**; Hoarder; Waste Not; Speedrun Reaction; One of Everything Base
+  - **Prestige:** Willing Reset; Second Chance **[P]**; Multiplier Mentality **[P]**; Big Spender Before the Fall; Quick Loop; Efficient Destiny; Best Run
+  - **Story:** Dominion (Bloodstone + ending/epilogue)
+  - **Flavor:** Blueprint of Dominion; Sidebar Tourist; Full Ledger; Opposite Elements; No Shortcuts; Eyes Elsewhere; Ten Distant Pings; Precision Bulk; Lab Ghost; Dedicated Apprentice; Million Sparks; Reaction Economy; Apex Obsession
 
 ### 5. Story Polish (post-features)
 - [x] **First-open only**: Persist prologue + tutorial `seen` flags in SharedPreferences (stop replaying every launch).

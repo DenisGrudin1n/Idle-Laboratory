@@ -8,6 +8,7 @@ import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_controller.dart';
+import 'package:idle_laboratory/features/home/presentation/widgets/achievements/achievements_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/cells/cell_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/crafting/crafting_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/main_navigation_bar.dart';
@@ -51,7 +52,7 @@ class _CellsScreenState extends State<CellsScreen> {
     MainNavigationTab.crafting => const CraftingContent(),
     MainNavigationTab.settings => const SettingsToggle(),
     MainNavigationTab.statistics => const StatisticsContent(),
-    MainNavigationTab.achievements => const SizedBox.shrink(),
+    MainNavigationTab.achievements => const AchievementsContent(),
   };
 
   void _maybeShowTabTutorial({

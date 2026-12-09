@@ -1764,6 +1764,738 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Best prestige run energy'**
   String get statsBestPrestigeRun;
+
+  /// No description provided for @achievementsUnlockedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{unlocked} of {total} unlocked'**
+  String achievementsUnlockedCount(int unlocked, int total);
+
+  /// No description provided for @achievementUnlockedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked on {date}'**
+  String achievementUnlockedOn(String date);
+
+  /// No description provided for @achievementGlobalPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of players have this achievement'**
+  String achievementGlobalPercent(String percent);
+
+  /// No description provided for @achievementProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {target}'**
+  String achievementProgressLabel(int current, int target);
+
+  /// No description provided for @achievementApprenticeFirstSparkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apprentice\'s First Spark'**
+  String get achievementApprenticeFirstSparkTitle;
+
+  /// No description provided for @achievementApprenticeFirstSparkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the laboratory tutorial.'**
+  String get achievementApprenticeFirstSparkDesc;
+
+  /// No description provided for @achievementLabHoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab Hours'**
+  String get achievementLabHoursTitle;
+
+  /// No description provided for @achievementLabHoursDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulate total playtime across sessions.'**
+  String get achievementLabHoursDesc;
+
+  /// No description provided for @achievementStillBreathingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Still Breathing'**
+  String get achievementStillBreathingTitle;
+
+  /// No description provided for @achievementStillBreathingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Launch the app on 7 different calendar days.'**
+  String get achievementStillBreathingDesc;
+
+  /// No description provided for @achievementNightShiftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Night Shift'**
+  String get achievementNightShiftTitle;
+
+  /// No description provided for @achievementNightShiftDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate energy between 2:00 and 5:00 AM local time.'**
+  String get achievementNightShiftDesc;
+
+  /// No description provided for @achievementIKnowThisPlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I Know This Place'**
+  String get achievementIKnowThisPlaceTitle;
+
+  /// No description provided for @achievementIKnowThisPlaceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay the tutorial from the Overview tab.'**
+  String get achievementIKnowThisPlaceDesc;
+
+  /// No description provided for @achievementSparkCollectorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spark Collector'**
+  String get achievementSparkCollectorTitle;
+
+  /// No description provided for @achievementSparkCollectorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn lifetime energy across rising tiers.'**
+  String get achievementSparkCollectorDesc;
+
+  /// No description provided for @achievementRiverOfEuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'River of EU'**
+  String get achievementRiverOfEuTitle;
+
+  /// No description provided for @achievementRiverOfEuDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach rising current EPS milestones.'**
+  String get achievementRiverOfEuDesc;
+
+  /// No description provided for @achievementEmptyTheTankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty the Tank'**
+  String get achievementEmptyTheTankTitle;
+
+  /// No description provided for @achievementEmptyTheTankDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend a huge amount of energy in a single craft reaction.'**
+  String get achievementEmptyTheTankDesc;
+
+  /// No description provided for @achievementPowersOfTenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Powers of Ten'**
+  String get achievementPowersOfTenTitle;
+
+  /// No description provided for @achievementPowersOfTenDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Scientific Notation in Settings.'**
+  String get achievementPowersOfTenDesc;
+
+  /// No description provided for @achievementSixteenChambersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sixteen Chambers'**
+  String get achievementSixteenChambersTitle;
+
+  /// No description provided for @achievementSixteenChambersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock every energy cell.'**
+  String get achievementSixteenChambersDesc;
+
+  /// No description provided for @achievementBasicTrainingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic Training'**
+  String get achievementBasicTrainingTitle;
+
+  /// No description provided for @achievementBasicTrainingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Level up the Basic Energy Cell through rising tiers.'**
+  String get achievementBasicTrainingDesc;
+
+  /// No description provided for @achievementBoilingPointTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Boiling Point'**
+  String get achievementBoilingPointTitle;
+
+  /// No description provided for @achievementBoilingPointDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the Steam Cell.'**
+  String get achievementBoilingPointDesc;
+
+  /// No description provided for @achievementLivingCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Living Code'**
+  String get achievementLivingCodeTitle;
+
+  /// No description provided for @achievementLivingCodeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the Genetic Cell.'**
+  String get achievementLivingCodeDesc;
+
+  /// No description provided for @achievementContainmentBreachTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Containment Breach'**
+  String get achievementContainmentBreachTitle;
+
+  /// No description provided for @achievementContainmentBreachDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the Radiation Cell.'**
+  String get achievementContainmentBreachDesc;
+
+  /// No description provided for @achievementIntoTheDarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Into the Dark'**
+  String get achievementIntoTheDarkTitle;
+
+  /// No description provided for @achievementIntoTheDarkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the Dark Matter Cell.'**
+  String get achievementIntoTheDarkDesc;
+
+  /// No description provided for @achievementMaxedOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Maxed Out'**
+  String get achievementMaxedOutTitle;
+
+  /// No description provided for @achievementMaxedOutDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise any one energy cell to its maximum level.'**
+  String get achievementMaxedOutDesc;
+
+  /// No description provided for @achievementFavoriteChildTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Child'**
+  String get achievementFavoriteChildTitle;
+
+  /// No description provided for @achievementFavoriteChildDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Have one unlocked cell at least 20 levels above every other.'**
+  String get achievementFavoriteChildDesc;
+
+  /// No description provided for @achievementAssemblyLineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assembly Line'**
+  String get achievementAssemblyLineTitle;
+
+  /// No description provided for @achievementAssemblyLineDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock production for more of your cells.'**
+  String get achievementAssemblyLineDesc;
+
+  /// No description provided for @achievementOverclockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overclocked'**
+  String get achievementOverclockedTitle;
+
+  /// No description provided for @achievementOverclockedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise any production acceleration through rising tiers.'**
+  String get achievementOverclockedDesc;
+
+  /// No description provided for @achievementDarkMatterFactoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Matter Factory'**
+  String get achievementDarkMatterFactoryTitle;
+
+  /// No description provided for @achievementDarkMatterFactoryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Max out Dark Matter production acceleration.'**
+  String get achievementDarkMatterFactoryDesc;
+
+  /// No description provided for @achievementIdleHandsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle Hands'**
+  String get achievementIdleHandsTitle;
+
+  /// No description provided for @achievementIdleHandsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulate a large stock of one cell type from production alone.'**
+  String get achievementIdleHandsDesc;
+
+  /// No description provided for @achievementStockpileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stockpile'**
+  String get achievementStockpileTitle;
+
+  /// No description provided for @achievementStockpileDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a large stock of a single cell type.'**
+  String get achievementStockpileDesc;
+
+  /// No description provided for @achievementFirstReactionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First Reaction'**
+  String get achievementFirstReactionTitle;
+
+  /// No description provided for @achievementFirstReactionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete any crafting reaction.'**
+  String get achievementFirstReactionDesc;
+
+  /// No description provided for @achievementBaseKitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Base Kit'**
+  String get achievementBaseKitTitle;
+
+  /// No description provided for @achievementBaseKitDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Craft each of the 16 base research materials at least once.'**
+  String get achievementBaseKitDesc;
+
+  /// No description provided for @achievementMergeAddictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge Addict'**
+  String get achievementMergeAddictTitle;
+
+  /// No description provided for @achievementMergeAddictDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete many crafting reactions over your lifetime.'**
+  String get achievementMergeAddictDesc;
+
+  /// No description provided for @achievementPayAsYouGoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay-As-You-Go'**
+  String get achievementPayAsYouGoTitle;
+
+  /// No description provided for @achievementPayAsYouGoDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a bulk craft of size 10 or more without cancelling.'**
+  String get achievementPayAsYouGoDesc;
+
+  /// No description provided for @achievementColdFeetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cold Feet'**
+  String get achievementColdFeetTitle;
+
+  /// No description provided for @achievementColdFeetDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel a bulk craft while it is still running.'**
+  String get achievementColdFeetDesc;
+
+  /// No description provided for @achievementElementalDiplomacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Elemental Diplomacy'**
+  String get achievementElementalDiplomacyTitle;
+
+  /// No description provided for @achievementElementalDiplomacyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Have Heat Shard and Frost Crystal in storage at the same time.'**
+  String get achievementElementalDiplomacyDesc;
+
+  /// No description provided for @achievementFirstForkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First Fork'**
+  String get achievementFirstForkTitle;
+
+  /// No description provided for @achievementFirstForkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your first merge that uses both reagent slots.'**
+  String get achievementFirstForkDesc;
+
+  /// No description provided for @achievementPetriDishMarathonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Petri Dish Marathon'**
+  String get achievementPetriDishMarathonTitle;
+
+  /// No description provided for @achievementPetriDishMarathonDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Craft Bacterial Sample 25 times.'**
+  String get achievementPetriDishMarathonDesc;
+
+  /// No description provided for @achievementFirstDropTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First Drop'**
+  String get achievementFirstDropTitle;
+
+  /// No description provided for @achievementFirstDropDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Craft Blood Drop while your Blood Cell is at least level 10.'**
+  String get achievementFirstDropDesc;
+
+  /// No description provided for @achievementHeartOfTheDeepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart of the Deep'**
+  String get achievementHeartOfTheDeepTitle;
+
+  /// No description provided for @achievementHeartOfTheDeepDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Craft Abyssal Heart after prestigating at least once.'**
+  String get achievementHeartOfTheDeepDesc;
+
+  /// No description provided for @achievementTheStoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Stone'**
+  String get achievementTheStoneTitle;
+
+  /// No description provided for @achievementTheStoneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Craft the Bloodstone of Dominion.'**
+  String get achievementTheStoneDesc;
+
+  /// No description provided for @achievementTreeClimberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tree Climber'**
+  String get achievementTreeClimberTitle;
+
+  /// No description provided for @achievementTreeClimberDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise research tree completion through rising tiers.'**
+  String get achievementTreeClimberDesc;
+
+  /// No description provided for @achievementHoarderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hoarder'**
+  String get achievementHoarderTitle;
+
+  /// No description provided for @achievementHoarderDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Have at least one of every unlocked material in storage at once.'**
+  String get achievementHoarderDesc;
+
+  /// No description provided for @achievementWasteNotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste Not'**
+  String get achievementWasteNotTitle;
+
+  /// No description provided for @achievementWasteNotDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete several crafts in one session with no cancellations.'**
+  String get achievementWasteNotDesc;
+
+  /// No description provided for @achievementSpeedrunReactionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speedrun Reaction'**
+  String get achievementSpeedrunReactionTitle;
+
+  /// No description provided for @achievementSpeedrunReactionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete a craft within the first minute of a session.'**
+  String get achievementSpeedrunReactionDesc;
+
+  /// No description provided for @achievementOneOfEverythingBaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One of Everything Base'**
+  String get achievementOneOfEverythingBaseTitle;
+
+  /// No description provided for @achievementOneOfEverythingBaseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Craft all 16 base materials before performing any merge.'**
+  String get achievementOneOfEverythingBaseDesc;
+
+  /// No description provided for @achievementWillingResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Willing Reset'**
+  String get achievementWillingResetTitle;
+
+  /// No description provided for @achievementWillingResetDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Prestige for the first time.'**
+  String get achievementWillingResetDesc;
+
+  /// No description provided for @achievementSecondChanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Second Chance'**
+  String get achievementSecondChanceTitle;
+
+  /// No description provided for @achievementSecondChanceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Prestige many times across rising tiers.'**
+  String get achievementSecondChanceDesc;
+
+  /// No description provided for @achievementMultiplierMentalityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplier Mentality'**
+  String get achievementMultiplierMentalityTitle;
+
+  /// No description provided for @achievementMultiplierMentalityDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach rising prestige multiplier milestones.'**
+  String get achievementMultiplierMentalityDesc;
+
+  /// No description provided for @achievementBigSpenderBeforeTheFallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Big Spender Before the Fall'**
+  String get achievementBigSpenderBeforeTheFallTitle;
+
+  /// No description provided for @achievementBigSpenderBeforeTheFallDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Prestige with a huge amount of run energy.'**
+  String get achievementBigSpenderBeforeTheFallDesc;
+
+  /// No description provided for @achievementQuickLoopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Loop'**
+  String get achievementQuickLoopTitle;
+
+  /// No description provided for @achievementQuickLoopDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Prestige twice within 30 minutes.'**
+  String get achievementQuickLoopDesc;
+
+  /// No description provided for @achievementEfficientDestinyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Efficient Destiny'**
+  String get achievementEfficientDestinyTitle;
+
+  /// No description provided for @achievementEfficientDestinyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Craft the Bloodstone with only a few lifetime prestiges.'**
+  String get achievementEfficientDestinyDesc;
+
+  /// No description provided for @achievementBestRunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Run'**
+  String get achievementBestRunTitle;
+
+  /// No description provided for @achievementBestRunDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Beat your previous best prestige-run energy.'**
+  String get achievementBestRunDesc;
+
+  /// No description provided for @achievementDominionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dominion'**
+  String get achievementDominionTitle;
+
+  /// No description provided for @achievementDominionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Craft the Bloodstone and watch the ending through to the epilogue.'**
+  String get achievementDominionDesc;
+
+  /// No description provided for @achievementBlueprintOfDominionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blueprint of Dominion'**
+  String get achievementBlueprintOfDominionTitle;
+
+  /// No description provided for @achievementBlueprintOfDominionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Bloodstone detail dialog before you own one.'**
+  String get achievementBlueprintOfDominionDesc;
+
+  /// No description provided for @achievementSidebarTouristTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidebar Tourist'**
+  String get achievementSidebarTouristTitle;
+
+  /// No description provided for @achievementSidebarTouristDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit every main tab at least once.'**
+  String get achievementSidebarTouristDesc;
+
+  /// No description provided for @achievementFullLedgerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Ledger'**
+  String get achievementFullLedgerTitle;
+
+  /// No description provided for @achievementFullLedgerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll the Statistics screen all the way to the bottom.'**
+  String get achievementFullLedgerDesc;
+
+  /// No description provided for @achievementOppositeElementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opposite Elements'**
+  String get achievementOppositeElementsTitle;
+
+  /// No description provided for @achievementOppositeElementsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Make Thermal Core your first mid-tier merge.'**
+  String get achievementOppositeElementsDesc;
+
+  /// No description provided for @achievementNoShortcutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Shortcuts'**
+  String get achievementNoShortcutsTitle;
+
+  /// No description provided for @achievementNoShortcutsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Dark Matter before research completion reaches 50%.'**
+  String get achievementNoShortcutsDesc;
+
+  /// No description provided for @achievementEyesElsewhereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Eyes Elsewhere'**
+  String get achievementEyesElsewhereTitle;
+
+  /// No description provided for @achievementEyesElsewhereDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete a craft while not on the Crafting main tab.'**
+  String get achievementEyesElsewhereDesc;
+
+  /// No description provided for @achievementTenDistantPingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten Distant Pings'**
+  String get achievementTenDistantPingsTitle;
+
+  /// No description provided for @achievementTenDistantPingsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the storage badge reach 10 while staying off the Crafting tab.'**
+  String get achievementTenDistantPingsDesc;
+
+  /// No description provided for @achievementPrecisionBulkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Precision Bulk'**
+  String get achievementPrecisionBulkTitle;
+
+  /// No description provided for @achievementPrecisionBulkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a bulk craft at the exact maximum affordable quantity.'**
+  String get achievementPrecisionBulkDesc;
+
+  /// No description provided for @achievementLabGhostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab Ghost'**
+  String get achievementLabGhostTitle;
+
+  /// No description provided for @achievementLabGhostDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to the lab after being away for at least 15 minutes.'**
+  String get achievementLabGhostDesc;
+
+  /// No description provided for @achievementDedicatedApprenticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedicated Apprentice'**
+  String get achievementDedicatedApprenticeTitle;
+
+  /// No description provided for @achievementDedicatedApprenticeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a continuous session running for at least 30 minutes.'**
+  String get achievementDedicatedApprenticeDesc;
+
+  /// No description provided for @achievementMillionSparksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Million Sparks'**
+  String get achievementMillionSparksTitle;
+
+  /// No description provided for @achievementMillionSparksDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Produce a huge lifetime total of cells.'**
+  String get achievementMillionSparksDesc;
+
+  /// No description provided for @achievementReactionEconomyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaction Economy'**
+  String get achievementReactionEconomyTitle;
+
+  /// No description provided for @achievementReactionEconomyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend a huge lifetime total of EU on crafting.'**
+  String get achievementReactionEconomyDesc;
+
+  /// No description provided for @achievementApexObsessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apex Obsession'**
+  String get achievementApexObsessionTitle;
+
+  /// No description provided for @achievementApexObsessionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Bloodstone detail dialog in three different sessions before crafting it.'**
+  String get achievementApexObsessionDesc;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
