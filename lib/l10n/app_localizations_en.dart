@@ -233,6 +233,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overview => 'Overview';
 
   @override
+  String get overviewLoreTitle => 'Laboratory Lore';
+
+  @override
+  String get overviewLoreBody =>
+      'You are an apprentice alchemist in a hidden laboratory, taken under the magician\'s wing. Beyond these walls the world grows thin and brittle — storms of energy crack where they should not, and light fades from places that once thrived.\n\nYour craft is steady work: grow energy cells, refine reagents, and climb the Research Tree one careful reaction at a time. Prestige when you must; each reset sharpens the laboratory\'s permanent power.\n\nTrust the process. Every spark you farm and every merge you complete brings the magician\'s great work — and hope for the world — closer to completion.';
+
+  @override
+  String get overviewQuestTitle => 'Quest: Craft the Bloodstone of Dominion';
+
+  @override
+  String get overviewQuestDesc =>
+      'Reach the summit of the Research Tree and forge the legendary Bloodstone — the relic the magician claims will restore balance to the world.';
+
+  @override
+  String get overviewTutorialTitle => 'Tutorial Access';
+
+  @override
+  String get overviewTutorialDesc => 'Need a refresher? Replay the prologue and the guided tour of your laboratory.';
+
+  @override
+  String get overviewReplayTutorial => 'Replay Tutorial';
+
+  @override
   String get basicEnergyCell => 'Basic Energy Cell';
 
   @override

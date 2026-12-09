@@ -27,7 +27,7 @@ Prefer `lib/core/widgets/`: `SectionCard`, `AppBorderContainer`, `AppDivider`, `
 ## Localisation
 
 - **No hardcoded user-facing strings** — `context.l10n` / `AppLocalizations`.
-- Add keys to `lib/l10n/app_en.arb`, then `flutter gen-l10n`.
+- Add keys to `lib/l10n/app_en.arb`, then `fflutter gen-l10n`.
 
 ## Scaffolding
 

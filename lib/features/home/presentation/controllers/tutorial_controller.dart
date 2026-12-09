@@ -32,12 +32,17 @@ class TutorialController {
   static final GlobalKey researchTreeKey = GlobalKey();
   static final GlobalKey researchGoalKey = GlobalKey();
 
-  static void showTutorial(BuildContext context) {
+  static void showTutorial(BuildContext context, {VoidCallback? onFinish}) {
     final targets = _createTargets(context);
-    _showTargets(context, targets);
+    _showTargets(context, targets, onFinish: onFinish);
   }
 
-  static void showTabTutorial(BuildContext context, {CellsTab? cellsTab, CraftingTab? craftingTab}) {
+  static void showTabTutorial(
+    BuildContext context, {
+    CellsTab? cellsTab,
+    CraftingTab? craftingTab,
+    VoidCallback? onFinish,
+  }) {
     final targets = switch ((cellsTab, craftingTab)) {
       (CellsTab.production, _) => _createProductionTargets(context),
       (_, CraftingTab.crafting) => _createCraftingTargets(context),
@@ -47,7 +52,9 @@ class TutorialController {
     };
 
     if (targets.isNotEmpty) {
-      _showTargets(context, targets);
+      _showTargets(context, targets, onFinish: onFinish);
+    } else {
+      onFinish?.call();
     }
   }
 

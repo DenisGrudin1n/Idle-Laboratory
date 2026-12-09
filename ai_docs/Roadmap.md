@@ -54,10 +54,10 @@ This folder contains documentation, prompts, and roadmap details for the AI assi
 ### 9. Onboarding & Tutorial System
 - **Tutorial Overlay**: Spotlight via `tutorial_coach_mark`.
 - **Lore Integration**: Magician character guides the player through tabs (kind / greedy sprites).
-- **Trigger Logic**: Auto-start on first app entry; tab tutorials on navigation.
+- **Trigger Logic**: Auto-start on first app entry only; tab tutorials on first visit to each tab.
 - **Prologue**: Kind-magician intro (2 pages) before coach marks; Bloodstone framed as hope.
-- **Manual restart**: Still planned in Overview (see Future §1).
-- **Note (deferred):** Prologue + tutorial currently replay every app open for testing. After all features are done, persist `seen` flags in SharedPreferences (same pattern as mid-game story beats) so they only trigger on first open.
+- **Manual restart**: Overview → Tutorial Access → Replay Tutorial.
+- **Persistence**: Prologue + main/tab tutorials use SharedPreferences (`tutorial_*_seen`), same pattern as mid-game story beats.
 
 ### 10. Game Lore & Endgame Story
 - **Victory Condition**: Ending triggers when Bloodstone of Dominion is crafted.
@@ -70,15 +70,15 @@ This folder contains documentation, prompts, and roadmap details for the AI assi
 - **Evil reveal**: Magician (`magician_evil`) confesses true intent after the craft.
 - **Epilogue**: "To Be Continued" screen after the reveal.
 - **Debug**: Replay buttons in Settings (`kDebugMode`) — remove/comment when polish is done.
-- **Note (deferred):** Same as §9 — wire prologue/tutorial first-open persistence via SharedPrefs after the full feature set ships. Mid-game beats + ending already persist.
+- Mid-game beats + ending + onboarding/tutorial first-open flags persist via SharedPreferences.
 
 ---
 
 ## 🚀 Future Roadmap (TODOs)
 
 ### 1. Overview Section Enhancements
-- [ ] **Game Lore blurb**: Short explanation of the world / player role + persistent “ultimate goal” reminder (Quest: Craft the Bloodstone).
-- [ ] **Tutorial Access**: Prominent "Replay Tutorial" button.
+- [x] **Game Lore blurb**: Short explanation of the world / player role + persistent “ultimate goal” reminder (Quest: Craft the Bloodstone).
+- [x] **Tutorial Access**: Prominent "Replay Tutorial" button.
 
 ### 2. Statistics Tab
 - [x] **Data Tracking** (Book-o-Stats style; expandable rows for per-type breakdowns):
@@ -106,8 +106,8 @@ This folder contains documentation, prompts, and roadmap details for the AI assi
     - Watch final lore cutscene.
 
 ### 5. Story Polish (post-features)
-- [ ] **First-open only**: Persist prologue + tutorial `seen` flags in SharedPreferences (stop replaying every launch).
-- [ ] **Persistent goal UI** — Overview (and/or Research header): “Quest: Craft the Bloodstone of Dominion” with one-line lore.
+- [x] **First-open only**: Persist prologue + tutorial `seen` flags in SharedPreferences (stop replaying every launch).
+- [x] **Persistent goal UI** — Overview: “Quest: Craft the Bloodstone of Dominion” with one-line lore.
 - [ ] **Optional idle return** — rare offline dialog: magician “checking on progress” (kind early, greedier late-game).
 
 ### 6. Game Balance & Polish

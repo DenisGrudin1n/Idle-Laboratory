@@ -451,6 +451,48 @@ abstract class AppLocalizations {
   /// **'Overview'**
   String get overview;
 
+  /// No description provided for @overviewLoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Laboratory Lore'**
+  String get overviewLoreTitle;
+
+  /// No description provided for @overviewLoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are an apprentice alchemist in a hidden laboratory, taken under the magician\'s wing. Beyond these walls the world grows thin and brittle — storms of energy crack where they should not, and light fades from places that once thrived.\n\nYour craft is steady work: grow energy cells, refine reagents, and climb the Research Tree one careful reaction at a time. Prestige when you must; each reset sharpens the laboratory\'s permanent power.\n\nTrust the process. Every spark you farm and every merge you complete brings the magician\'s great work — and hope for the world — closer to completion.'**
+  String get overviewLoreBody;
+
+  /// No description provided for @overviewQuestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quest: Craft the Bloodstone of Dominion'**
+  String get overviewQuestTitle;
+
+  /// No description provided for @overviewQuestDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach the summit of the Research Tree and forge the legendary Bloodstone — the relic the magician claims will restore balance to the world.'**
+  String get overviewQuestDesc;
+
+  /// No description provided for @overviewTutorialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorial Access'**
+  String get overviewTutorialTitle;
+
+  /// No description provided for @overviewTutorialDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Need a refresher? Replay the prologue and the guided tour of your laboratory.'**
+  String get overviewTutorialDesc;
+
+  /// No description provided for @overviewReplayTutorial.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Tutorial'**
+  String get overviewReplayTutorial;
+
   /// No description provided for @basicEnergyCell.
   ///
   /// In en, this message translates to:

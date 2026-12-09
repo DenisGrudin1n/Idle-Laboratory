@@ -20,6 +20,8 @@ class PersistenceLabels {
 
   static const prestigeDispose = 'prestige dispose save';
 
+  static const tutorialOnboardingMigrate = 'tutorial onboarding migrate';
+
   static const statisticsLoad = 'statistics load';
   static const statisticsSessionStart = 'statistics session start';
   static const statisticsSave = 'statistics save';

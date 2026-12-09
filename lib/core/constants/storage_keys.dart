@@ -18,5 +18,11 @@ class StorageKeys {
   static const storyBeatFirstBloodDrop = 'story_beat_first_blood_drop';
   static const storyBeatAbyssalHeart = 'story_beat_abyssal_heart';
 
+  static const tutorialOnboardingSeen = 'tutorial_onboarding_seen';
+  static const tutorialProductionSeen = 'tutorial_production_seen';
+  static const tutorialCraftingSeen = 'tutorial_crafting_seen';
+  static const tutorialStorageSeen = 'tutorial_storage_seen';
+  static const tutorialResearchSeen = 'tutorial_research_seen';
+
   static const statisticsState = 'statistics_state';
 }

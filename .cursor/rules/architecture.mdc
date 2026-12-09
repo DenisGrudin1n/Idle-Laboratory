@@ -13,7 +13,7 @@ UI → BLoC/Cubit → Service (RxDart) → Repository → LocalStorageDataSource
 
 ## Layers
 
-- **Services** (`lib/features/*/domain/services/`): game logic, timers, `BehaviorSubject` / `foo$` streams, `@lazySingleton`. Heavy work lives here — not in BLoCs.
+- **Services** (`lib/features/*/domain/services/`): game logic, timers, `BehaviorSubject` / `foo$` streams, `@lazySingleton`. Heavy work lives here — not in BLoCs. Keep services Flutter-free; bridge framework bindings from `lib/app/` (e.g. `AppLifecycleObserver` → `AppLifecycleService`).
 - **BLoCs**: thin stream subscribers; forward intents; extend `SafeBloc` when subscriptions call `add`. No SharedPreferences / JSON in BLoCs (except simple UI prefs via settings repo if already patterned that way).
 - **Repositories**: persistence only (`guardAsync`, `StorageKeys`). No game rules.
 - **Models**: Freezed; `BigNumber` + `lib/core/converters/`.

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:idle_laboratory/core/enums/story_beat_id.dart';
@@ -14,7 +16,19 @@ Future<void> playPrologueThenTutorial(BuildContext context) async {
   context.read<StoryLoreBloc>().add(const StoryLoreEvent.prologueReset());
   await PrologueDialog.show(context);
   if (!context.mounted) return;
-  TutorialController.showTutorial(context);
+
+  final tutorialDone = Completer<void>();
+  TutorialController.showTutorial(
+    context,
+    onFinish: () {
+      if (!tutorialDone.isCompleted) {
+        tutorialDone.complete();
+      }
+    },
+  );
+  await tutorialDone.future;
+  if (!context.mounted) return;
+  context.read<StoryLoreBloc>().add(const StoryLoreEvent.onboardingCompleted());
 }
 
 /// Shows a single mid-game lore beat modal.

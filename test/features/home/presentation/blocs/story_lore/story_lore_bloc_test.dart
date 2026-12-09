@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_laboratory/core/constants/story_constants.dart';
 import 'package:idle_laboratory/core/enums/story_beat_id.dart';
+import 'package:idle_laboratory/core/enums/tutorial_segment_id.dart';
 import 'package:idle_laboratory/features/home/domain/services/story_lore_service.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 import 'package:mocktail/mocktail.dart';
@@ -12,16 +13,20 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(StoryBeatId.darkMatterUnlocked);
+    registerFallbackValue(TutorialSegmentId.onboarding);
   });
 
   setUp(() {
     storyLoreService = _MockStoryLoreService();
     when(() => storyLoreService.isBeatSeen(any())).thenReturn(false);
     when(() => storyLoreService.isEndingSeen()).thenReturn(false);
+    when(() => storyLoreService.isTutorialSegmentSeen(any())).thenReturn(false);
     when(() => storyLoreService.markSeen(any())).thenAnswer((_) async {});
     when(() => storyLoreService.markEndingSeen()).thenAnswer((_) async {});
+    when(() => storyLoreService.markTutorialSegmentSeen(any())).thenAnswer((_) async {});
     when(() => storyLoreService.resetBeat(any())).thenAnswer((_) async {});
     when(() => storyLoreService.resetEndingSeen()).thenAnswer((_) async {});
+    when(() => storyLoreService.resetAllTutorialSegments()).thenAnswer((_) async {});
     when(() => storyLoreService.debugReplayEnding()).thenAnswer((_) async {});
     when(() => storyLoreService.milestoneBeats$).thenAnswer((_) => const Stream<StoryBeatId>.empty());
     when(() => storyLoreService.endingTrigger$).thenAnswer((_) => const Stream<void>.empty());
@@ -121,5 +126,44 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(bloc.state.prologuePageIndex, 0);
     expect(StoryConstants.prologuePageCount, 2);
+  });
+
+  test('initial state queues onboarding when not seen', () {
+    final bloc = buildBloc();
+    expect(bloc.state.hasSeenOnboarding, isFalse);
+    expect(bloc.state.pendingOnboardingPlay, isTrue);
+  });
+
+  test('onboardingCompleted marks onboarding seen', () async {
+    final bloc = buildBloc()..add(const StoryLoreEvent.onboardingCompleted());
+    await Future<void>.delayed(Duration.zero);
+
+    verify(() => storyLoreService.markTutorialSegmentSeen(TutorialSegmentId.onboarding)).called(1);
+    expect(bloc.state.hasSeenOnboarding, isTrue);
+    expect(bloc.state.pendingOnboardingPlay, isFalse);
+  });
+
+  test('replayOnboarding clears tutorial flags and requeues play', () async {
+    when(() => storyLoreService.isTutorialSegmentSeen(TutorialSegmentId.onboarding)).thenReturn(true);
+    final bloc = buildBloc();
+    expect(bloc.state.pendingOnboardingPlay, isFalse);
+
+    bloc.add(const StoryLoreEvent.replayOnboarding());
+    await Future<void>.delayed(Duration.zero);
+
+    verify(() => storyLoreService.resetAllTutorialSegments()).called(1);
+    expect(bloc.state.hasSeenOnboarding, isFalse);
+    expect(bloc.state.pendingOnboardingPlay, isTrue);
+    expect(bloc.state.seenTutorialSegments.values.every((seen) => !seen), isTrue);
+  });
+
+  test('tutorialSegmentCompleted marks tab segment seen', () async {
+    when(() => storyLoreService.isTutorialSegmentSeen(TutorialSegmentId.onboarding)).thenReturn(true);
+    final bloc = buildBloc()
+      ..add(const StoryLoreEvent.tutorialSegmentCompleted(TutorialSegmentId.production));
+    await Future<void>.delayed(Duration.zero);
+
+    verify(() => storyLoreService.markTutorialSegmentSeen(TutorialSegmentId.production)).called(1);
+    expect(bloc.state.hasSeenTutorialSegment(TutorialSegmentId.production), isTrue);
   });
 }

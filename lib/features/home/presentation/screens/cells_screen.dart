@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/main_navigation_tab.dart';
+import 'package:idle_laboratory/core/extensions/tutorial_segment_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
@@ -22,12 +23,27 @@ class CellsScreen extends StatefulWidget {
 }
 
 class _CellsScreenState extends State<CellsScreen> {
+  var _onboardingInFlight = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      playPrologueThenTutorial(context);
+      _playPendingOnboarding();
     });
+  }
+
+  Future<void> _playPendingOnboarding() async {
+    if (!mounted || _onboardingInFlight) return;
+    final lore = context.read<StoryLoreBloc>();
+    if (!lore.state.pendingOnboardingPlay) return;
+
+    _onboardingInFlight = true;
+    try {
+      await playPrologueThenTutorial(context);
+    } finally {
+      _onboardingInFlight = false;
+    }
   }
 
   Widget _buildContent(MainNavigationTab selectedTab) => switch (selectedTab) {
@@ -38,11 +54,49 @@ class _CellsScreenState extends State<CellsScreen> {
     MainNavigationTab.achievements => const SizedBox.shrink(),
   };
 
+  void _maybeShowTabTutorial({
+    required BuildContext context,
+    required NavigationState state,
+  }) {
+    if (state.mainTab == MainNavigationTab.cells) {
+      final segment = state.cellsTab.tutorialSegment;
+      if (segment == null) return;
+      final lore = context.read<StoryLoreBloc>();
+      if (lore.state.hasSeenTutorialSegment(segment) || lore.state.pendingOnboardingPlay) return;
+      TutorialController.showTabTutorial(
+        context,
+        cellsTab: state.cellsTab,
+        onFinish: () => lore.add(StoryLoreEvent.tutorialSegmentCompleted(segment)),
+      );
+      return;
+    }
+
+    if (state.mainTab == MainNavigationTab.crafting) {
+      final segment = state.craftingTab.tutorialSegment;
+      if (segment == null) return;
+      final lore = context.read<StoryLoreBloc>();
+      if (lore.state.hasSeenTutorialSegment(segment) || lore.state.pendingOnboardingPlay) return;
+      TutorialController.showTabTutorial(
+        context,
+        craftingTab: state.craftingTab,
+        onFinish: () => lore.add(StoryLoreEvent.tutorialSegmentCompleted(segment)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final color = context.color;
     return MultiBlocListener(
       listeners: [
+        BlocListener<StoryLoreBloc, StoryLoreState>(
+          listenWhen: (prev, curr) => curr.pendingOnboardingPlay && !prev.pendingOnboardingPlay,
+          listener: (context, state) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _playPendingOnboarding();
+            });
+          },
+        ),
         BlocListener<StoryLoreBloc, StoryLoreState>(
           listenWhen: (prev, curr) => curr.pendingBeat != null && prev.pendingBeat != curr.pendingBeat,
           listener: (context, state) {
@@ -70,11 +124,8 @@ class _CellsScreenState extends State<CellsScreen> {
           listenWhen: (prev, curr) => prev.mainTab != curr.mainTab,
           listener: (context, state) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (state.mainTab == MainNavigationTab.cells) {
-                TutorialController.showTabTutorial(context, cellsTab: state.cellsTab);
-              } else if (state.mainTab == MainNavigationTab.crafting) {
-                TutorialController.showTabTutorial(context, craftingTab: state.craftingTab);
-              }
+              if (!context.mounted) return;
+              _maybeShowTabTutorial(context: context, state: state);
             });
           },
         ),
