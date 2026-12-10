@@ -33,3 +33,7 @@ Prefer `lib/core/widgets/`: `SectionCard`, `AppBorderContainer`, `AppDivider`, `
 
 - Prefer existing screen shell (`CellsScreen` + tab content) over ad-hoc raw layouts.
 - When introducing a new full screen later, keep one consistent scaffold wrapper; do not mix random `Scaffold` styles.
+
+## Local widget state
+
+- **Bloc only** via `@injectable` + `BlocProvider(create: (_) => getIt<…>())` — no Cubit, no `setState`, no `ValueNotifier`, no widget-owned `Bloc()` instances. See `architecture.mdc`.

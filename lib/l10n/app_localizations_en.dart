@@ -212,6 +212,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achievements => 'Achievements';
 
   @override
+  String get support => 'Support';
+
+  @override
+  String get supportTitle => 'Support the Lab';
+
+  @override
+  String get supportBody =>
+      'Idle Laboratory is free and local-first — no ads, no account wall. If the grind clicked for you, a one-time tip on Ko-fi helps fund more cells, lore, and polish. Totally optional; thank you either way.';
+
+  @override
+  String get supportTipCta => 'Tip on Ko-fi';
+
+  @override
+  String get supportOpenFailed => 'Couldn’t open Ko-fi. Check your connection and try again.';
+
+  @override
   String get energyCells => 'Energy Cells';
 
   @override

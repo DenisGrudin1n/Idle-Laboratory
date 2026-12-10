@@ -8,6 +8,7 @@ import 'package:idle_laboratory/core/router/app_router.dart';
 import 'package:idle_laboratory/core/theme/app_theme.dart';
 import 'package:idle_laboratory/core/widgets/cell_loop_animation_scope.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/achievements/toast_queue/achievement_toast_queue_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/cells/cells_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/crafting/crafting_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/energy/energy_bloc.dart';
@@ -40,6 +41,7 @@ class AppWidget extends StatelessWidget {
       BlocProvider(create: (_) => getIt<StoryLoreBloc>()),
       BlocProvider(create: (_) => getIt<StatisticsBloc>()),
       BlocProvider(create: (_) => getIt<AchievementsBloc>()),
+      BlocProvider(create: (_) => getIt<AchievementToastQueueBloc>()),
       BlocProvider(create: (_) => getIt<AppLayoutBloc>()),
     ],
     child: CellLoopAnimationScope(

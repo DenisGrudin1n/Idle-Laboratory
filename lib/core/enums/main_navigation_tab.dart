@@ -4,4 +4,5 @@ enum MainNavigationTab {
   settings,
   statistics,
   achievements,
+  support,
 }

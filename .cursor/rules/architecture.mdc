@@ -8,7 +8,7 @@ alwaysApply: true
 Local-first idle game. **No** Firebase / Supabase / remote DB clients.
 
 ```
-UI → BLoC/Cubit → Service (RxDart) → Repository → LocalStorageDataSource → SharedPreferences
+UI → BLoC → Service (RxDart) → Repository → LocalStorageDataSource → SharedPreferences
 ```
 
 ## Layers
@@ -42,6 +42,13 @@ UI → BLoC/Cubit → Service (RxDart) → Repository → LocalStorageDataSource
 The repo sits on an ExFAT SSD: run Flutter commands as **`fflutter …`** (e.g. `fflutter test`, `fflutter gen-l10n`), not plain `flutter`. It cleans `._*` files and mounts the APFS build volume behind the symlinked `build/`, `Pods`, `Flutter/ephemeral`. `dart analyze` / `dart run build_runner …` work directly. Details: README → "Project on an ExFAT drive".
 
 `ios/Runner.xcworkspace/contents.xcworkspacedata` (and any iOS / macOS project file the tooling rewrites with a `FlutterProjectsBuild` path) stays **locally modified on purpose**. Do not revert, stage or commit those rewrites. When reviewing diffs or PRs, flag them if they get staged or show up in a commit.
+
+## UI state — Bloc only (strict)
+
+- **Required:** reactive UI state is **`Bloc` + events** (`SafeBloc` when stream `add`). Register with `@injectable` (or `@factoryParam` for per-widget instances). Provide via `BlocProvider(create: (_) => getIt<X>())` at composition root (`AppWidget`) or at the widget that needs a fresh factory instance.
+- **UI widgets:** only `BlocBuilder` / `BlocListener` / `BlocSelector` / `MultiBlocListener`; intents via `context.read<X>().add(...)`. No owning or constructing BLoCs in `State`.
+- **Forbidden:** `Cubit`; `setState`; `ValueNotifier` / `ChangeNotifier`; `late final SomeBloc _bloc = SomeBloc()`; `BlocProvider.value` for app BLoCs created in the widget (tests may `.value` mocks).
+- **Still OK:** `AnimationController` / `Ticker` for animation ticking only (`AnimatedBuilder` / transitions — do not emit Bloc events every frame). `ScrollController` ownership in `StatefulWidget`.
 
 ## Docs
 

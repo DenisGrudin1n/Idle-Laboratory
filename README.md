@@ -36,7 +36,7 @@ Primary docs for agents and reviewers:
 | Layer | Technology |
 |---|---|
 | Framework | Flutter (SDK `^3.9.2` in `pubspec.yaml`) |
-| State management | `flutter_bloc` / BLoC (+ one Cubit for badges) |
+| State management | `flutter_bloc` / **BLoC only** (no Cubit) |
 | Game / reactive logic | Services + **RxDart** (`BehaviorSubject`, `distinct`, timers) |
 | DI | `injectable` + `get_it` |
 | Routing | `go_router` (single home route; in-app tabs via `NavigationBloc`) |
@@ -82,7 +82,7 @@ idle_laboratory/
 UI (widgets)
     │
     ▼
-BLoC / Cubit          # Thin: subscribe to streams, map UI state, forward intents
+BLoC                  # Thin: subscribe to streams, map UI state, forward intents
     │
     ▼
 Service               # Business logic, timers, RxDart BehaviorSubjects (foo$)
@@ -158,16 +158,16 @@ lib/features/home/
 │   └── services/              # Energy, Cells, Prestige, Statistics, Storage, Story, Lifecycle
 └── presentation/
     ├── screens/cells_screen.dart
-    ├── blocs/                 # Per-domain BLoCs (+ StorageBadgeCubit)
-    ├── widgets/               # cells / crafting / production / research / storage / statistics / story
+    ├── blocs/                 # Per-domain BLoCs (+ StorageBadgeBloc)
+    ├── widgets/               # cells / crafting / production / research / storage / statistics / story / support / achievements
     └── controllers/           # Tutorial coach-mark flow
 ```
 
 **Main services:** `EnergyService`, `CellsService`, `PrestigeService`, `StatisticsService`, `StorageService`, `StoryLoreService`, `AppLifecycleService`.
 
-**Main BLoCs:** `AppLayoutBloc`, `NavigationBloc`, `EnergyBloc`, `CellsBloc`, `PrestigeBloc`, `CraftingBloc`, `StorageBloc`, `StatisticsBloc`, `StoryLoreBloc`, `SettingsBloc`, `StorageBadgeCubit`.
+**Main BLoCs:** `AppLayoutBloc`, `NavigationBloc`, `EnergyBloc`, `CellsBloc`, `PrestigeBloc`, `CraftingBloc`, `StorageBloc`, `StatisticsBloc`, `StoryLoreBloc`, `SettingsBloc`, `AchievementsBloc`, `AchievementToastQueueBloc`, `StorageBadgeBloc`, `SupportBloc`.
 
-**In-app tabs** (`MainNavigationTab`): cells, crafting, settings, statistics, achievements (placeholder).
+**In-app tabs** (`MainNavigationTab`): cells, crafting, settings, statistics, achievements, support. Planned: **Feedback** main tab immediately before Support (see Roadmap §8 Closed beta in-app feedback).
 
 ---
 
