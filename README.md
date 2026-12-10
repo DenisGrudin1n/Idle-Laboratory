@@ -167,7 +167,7 @@ lib/features/home/
 
 **Main BLoCs:** `AppLayoutBloc`, `NavigationBloc`, `EnergyBloc`, `CellsBloc`, `PrestigeBloc`, `CraftingBloc`, `StorageBloc`, `StatisticsBloc`, `StoryLoreBloc`, `SettingsBloc`, `AchievementsBloc`, `AchievementToastQueueBloc`, `StorageBadgeBloc`, `SupportBloc`.
 
-**In-app tabs** (`MainNavigationTab`): cells, crafting, settings, statistics, achievements, support (Feedback tab planned before Support — see Roadmap §8).
+**In-app tabs** (`MainNavigationTab`): cells, crafting, settings, statistics, achievements, support. Planned: **Feedback** main tab immediately before Support (see Roadmap §8 Closed beta in-app feedback).
 
 ---
 

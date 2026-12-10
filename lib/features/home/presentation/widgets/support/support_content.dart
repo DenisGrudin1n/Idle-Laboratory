@@ -53,19 +53,37 @@ class _SupportContentState extends State<SupportContent> {
                       style: context.styles.bodyLabel.copyWith(fontWeight: FontWeight.w400, height: 1.4),
                     ),
                     SizedBox(height: isMobile ? 14 : 18),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: BlocSelector<SupportBloc, SupportState, bool>(
-                        selector: (state) => state.isOpening,
-                        builder: (context, isOpening) {
-                          return _KoFiTipButton(
-                            label: l10n.supportTipCta,
-                            isMobile: isMobile,
-                            enabled: !isOpening,
-                            onTap: () => context.read<SupportBloc>().add(const SupportEvent.openKoFi()),
-                          );
-                        },
-                      ),
+                    BlocBuilder<SupportBloc, SupportState>(
+                      buildWhen: (previous, current) =>
+                          previous.isOpening != current.isOpening ||
+                          previous.lastOpenFailed != current.lastOpenFailed,
+                      builder: (context, state) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (state.lastOpenFailed) ...[
+                              Text(
+                                l10n.supportOpenFailed,
+                                style: context.styles.bodyLabel.copyWith(
+                                  color: context.color.supportNavIcon,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.35,
+                                ),
+                              ),
+                              SizedBox(height: isMobile ? 8 : 10),
+                            ],
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: _KoFiTipButton(
+                                label: l10n.supportTipCta,
+                                isMobile: isMobile,
+                                enabled: !state.isOpening,
+                                onTap: () => context.read<SupportBloc>().add(const SupportEvent.openKoFi()),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),

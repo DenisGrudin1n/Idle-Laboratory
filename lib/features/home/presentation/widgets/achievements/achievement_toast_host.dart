@@ -31,6 +31,9 @@ class _AchievementToastHostState extends State<AchievementToastHost> with Ticker
   late final Animation<double> _fade;
   late final Animation<double> _scale;
 
+  AchievementToastQueueBloc? _queueBloc;
+  int? _activeEpoch;
+
   @override
   void initState() {
     super.initState();
@@ -44,26 +47,59 @@ class _AchievementToastHostState extends State<AchievementToastHost> with Ticker
     );
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _queueBloc ??= context.read<AchievementToastQueueBloc>();
+  }
+
   Future<void> _playPresentation(BuildContext context, {required int epoch}) async {
+    _activeEpoch = epoch;
+
     _controller.duration = _slideIn;
     await _controller.forward(from: 0);
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      _finishPresentationIfCurrent(epoch);
+      return;
+    }
 
     await Future<void>.delayed(_hold);
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      _finishPresentationIfCurrent(epoch);
+      return;
+    }
 
     _controller.duration = _slideOut;
     await _controller.reverse();
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      _finishPresentationIfCurrent(epoch);
+      return;
+    }
 
-    final bloc = context.read<AchievementToastQueueBloc>();
+    _finishPresentationIfCurrent(epoch);
+  }
+
+  void _finishPresentationIfCurrent(int epoch) {
+    final bloc = _queueBloc;
+    if (bloc == null || bloc.isClosed) return;
     if (bloc.state.presentationEpoch != epoch) return;
+    if (_activeEpoch == epoch) _activeEpoch = null;
     bloc.add(const AchievementToastQueueEvent.presentationFinished());
   }
 
   @override
   void dispose() {
+    final epoch = _activeEpoch;
     _controller.dispose();
+    final bloc = _queueBloc;
+    if (bloc != null && !bloc.isClosed) {
+      if (epoch != null && bloc.state.presentationEpoch == epoch) {
+        bloc.add(const AchievementToastQueueEvent.presentationFinished());
+      } else if (bloc.state.current != null || bloc.state.pending.isNotEmpty) {
+        bloc.add(const AchievementToastQueueEvent.reset());
+      }
+    }
+    _activeEpoch = null;
     super.dispose();
   }
 

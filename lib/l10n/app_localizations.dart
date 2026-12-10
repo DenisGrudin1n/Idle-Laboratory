@@ -433,6 +433,12 @@ abstract class AppLocalizations {
   /// **'Tip on Ko-fi'**
   String get supportTipCta;
 
+  /// No description provided for @supportOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open Ko-fi. Check your connection and try again.'**
+  String get supportOpenFailed;
+
   /// No description provided for @energyCells.
   ///
   /// In en, this message translates to:

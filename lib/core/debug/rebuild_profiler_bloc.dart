@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:idle_laboratory/core/bloc/safe_bloc.dart';
@@ -22,7 +23,7 @@ class RebuildProfilerBloc extends SafeBloc<RebuildProfilerEvent, RebuildProfiler
   StreamSubscription<Map<String, int>>? _countsSub;
 
   Future<void> _onStarted(_Started event, Emitter<RebuildProfilerState> emit) async {
-    if (_countsSub != null) return;
+    if (!kDebugMode || _countsSub != null) return;
     _service.startWatching();
     emit(RebuildProfilerState(counts: _service.currentCounts));
     _countsSub = _service.counts$.listen((counts) {

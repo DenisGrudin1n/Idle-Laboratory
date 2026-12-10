@@ -19,14 +19,14 @@ class AchievementToastQueueBloc
   AchievementToastQueueBloc() : super(const AchievementToastQueueState()) {
     on<_Enqueue>(_onEnqueue);
     on<_PresentationFinished>(_onPresentationFinished);
+    on<_Reset>(_onReset);
   }
 
   void _onEnqueue(_Enqueue event, Emitter<AchievementToastQueueState> emit) {
-    if (state.current == null && !state.isPresenting) {
+    if (state.current == null) {
       emit(
         state.copyWith(
           current: event.toast,
-          isPresenting: true,
           presentationEpoch: state.presentationEpoch + 1,
         ),
       );
@@ -45,9 +45,12 @@ class AchievementToastQueueBloc
       state.copyWith(
         current: next,
         pending: state.pending.sublist(1),
-        isPresenting: true,
         presentationEpoch: state.presentationEpoch + 1,
       ),
     );
+  }
+
+  void _onReset(_Reset event, Emitter<AchievementToastQueueState> emit) {
+    emit(AchievementToastQueueState(presentationEpoch: state.presentationEpoch));
   }
 }

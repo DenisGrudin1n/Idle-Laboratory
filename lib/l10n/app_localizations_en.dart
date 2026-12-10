@@ -225,6 +225,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportTipCta => 'Tip on Ko-fi';
 
   @override
+  String get supportOpenFailed => 'Couldn’t open Ko-fi. Check your connection and try again.';
+
+  @override
   String get energyCells => 'Energy Cells';
 
   @override
