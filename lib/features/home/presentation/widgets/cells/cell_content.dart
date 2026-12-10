@@ -9,6 +9,7 @@ import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navi
 import 'package:idle_laboratory/features/home/presentation/blocs/prestige/prestige_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_controller.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/cells/energy_cells_content.dart';
+import 'package:idle_laboratory/features/home/presentation/widgets/cells/overview_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/production/production_content.dart';
 
 class CellContent extends StatefulWidget {
@@ -51,7 +52,8 @@ class _CellContentState extends State<CellContent> {
     listenWhen: (prev, curr) => prev.cellsTab != curr.cellsTab,
     listener: (context, state) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        TutorialController.showTabTutorial(context, cellsTab: state.cellsTab);
+        if (!context.mounted) return;
+        TutorialController.maybeShowTabTutorial(context, cellsTab: state.cellsTab);
       });
     },
     child: BlocSelector<NavigationBloc, NavigationState, CellsTab>(
@@ -66,15 +68,15 @@ class _CellContentState extends State<CellContent> {
             tabLabel: (context, tab) => tab.localize(context.l10n),
           ),
           const SizedBox(height: 12),
-          Expanded(child: _buildTabContent(context, selectedTab)),
+          Expanded(child: _buildTabContent(selectedTab)),
         ],
       ),
     ),
   );
 
-  Widget _buildTabContent(BuildContext context, CellsTab tab) => switch (tab) {
+  Widget _buildTabContent(CellsTab tab) => switch (tab) {
     CellsTab.energyCells => const EnergyCellsContent(),
     CellsTab.production => const ProductionContent(),
-    CellsTab.overview => Center(child: Text(context.l10n.comingSoon)),
+    CellsTab.overview => const OverviewContent(),
   };
 }

@@ -96,6 +96,46 @@ class CraftingService {
     return _missingResources(quantity: quantity, cellId: cellId, reagent1Id: reagent1Id, reagent2Id: reagent2Id);
   }
 
+  /// Largest batch that is currently affordable for the given inputs (0 if none).
+  int maxAffordableQuantity({
+    CellId? cellId,
+    ResearchMaterialId? reagent1Id,
+    ResearchMaterialId? reagent2Id,
+  }) {
+    final output = outputFor(cellId: cellId, reagent1Id: reagent1Id, reagent2Id: reagent2Id);
+    if (output == null) return 0;
+
+    const energyCost = GameBalance.craftingEnergyCostPerUnit;
+    if (energyCost <= 0) return 0;
+    final byEnergy = (_energyService.currentEnergy.toDouble() / energyCost).floor();
+    if (byEnergy <= 0) return 0;
+
+    var max = byEnergy.clamp(0, GameBalance.craftingMaxTargetQuantity);
+
+    if (cellId != null) {
+      final unitCost = GameBalance.calculateBaseTierResearchCraftCellCost(cellId.order);
+      final available = _cellsService.currentProduction[cellId.id]?.amount ?? BigNumber.zero();
+      if (unitCost <= BigNumber.zero()) return 0;
+      final byCells = available.ratio(unitCost).floor();
+      if (byCells < max) max = byCells;
+    } else if (reagent1Id != null && reagent2Id != null) {
+      if (reagent1Id == reagent2Id) {
+        final have = _storageService.getMaterialCount(reagent1Id);
+        final byReagents = have ~/ 2;
+        if (byReagents < max) max = byReagents;
+      } else {
+        final a = _storageService.getMaterialCount(reagent1Id);
+        final b = _storageService.getMaterialCount(reagent2Id);
+        final byReagents = a < b ? a : b;
+        if (byReagents < max) max = byReagents;
+      }
+    } else {
+      return 0;
+    }
+
+    return max.clamp(0, GameBalance.craftingMaxTargetQuantity);
+  }
+
   /// Starts a reaction for [quantity] units. Inputs are spent per unit on completion.
   bool start({
     required int quantity,

@@ -21,7 +21,8 @@ class CraftingContent extends StatelessWidget {
     listenWhen: (prev, curr) => prev.craftingTab != curr.craftingTab,
     listener: (context, state) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        TutorialController.showTabTutorial(context, craftingTab: state.craftingTab);
+        if (!context.mounted) return;
+        TutorialController.maybeShowTabTutorial(context, craftingTab: state.craftingTab);
       });
     },
     child: BlocSelector<NavigationBloc, NavigationState, CraftingTab>(

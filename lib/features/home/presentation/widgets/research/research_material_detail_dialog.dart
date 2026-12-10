@@ -9,9 +9,13 @@ import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/core/widgets/app_dialog.dart';
 import 'package:idle_laboratory/core/widgets/gradient_slot_frame.dart';
 import 'package:idle_laboratory/core/widgets/info_row.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/research/research_material_slot_icon.dart';
 
 void showResearchMaterialDetailDialog(BuildContext context, ResearchMaterialId materialId) {
+  if (materialId == ResearchMaterialId.bloodstoneOfDominion) {
+    context.read<AchievementsBloc>().add(const AchievementsEvent.bloodstoneDetailOpened());
+  }
   AppDialog.show<void>(context, child: ResearchMaterialDetailBody(materialId: materialId));
 }
 

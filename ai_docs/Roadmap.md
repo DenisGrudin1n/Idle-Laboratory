@@ -54,10 +54,10 @@ This folder contains documentation, prompts, and roadmap details for the AI assi
 ### 9. Onboarding & Tutorial System
 - **Tutorial Overlay**: Spotlight via `tutorial_coach_mark`.
 - **Lore Integration**: Magician character guides the player through tabs (kind / greedy sprites).
-- **Trigger Logic**: Auto-start on first app entry; tab tutorials on navigation.
+- **Trigger Logic**: Auto-start on first app entry only; tab tutorials on first visit to each tab.
 - **Prologue**: Kind-magician intro (2 pages) before coach marks; Bloodstone framed as hope.
-- **Manual restart**: Still planned in Overview (see Future §1).
-- **Note (deferred):** Prologue + tutorial currently replay every app open for testing. After all features are done, persist `seen` flags in SharedPreferences (same pattern as mid-game story beats) so they only trigger on first open.
+- **Manual restart**: Overview → Tutorial Access → Replay Tutorial.
+- **Persistence**: Prologue + main/tab tutorials use SharedPreferences (`tutorial_*_seen`), same pattern as mid-game story beats.
 
 ### 10. Game Lore & Endgame Story
 - **Victory Condition**: Ending triggers when Bloodstone of Dominion is crafted.
@@ -70,15 +70,15 @@ This folder contains documentation, prompts, and roadmap details for the AI assi
 - **Evil reveal**: Magician (`magician_evil`) confesses true intent after the craft.
 - **Epilogue**: "To Be Continued" screen after the reveal.
 - **Debug**: Replay buttons in Settings (`kDebugMode`) — remove/comment when polish is done.
-- **Note (deferred):** Same as §9 — wire prologue/tutorial first-open persistence via SharedPrefs after the full feature set ships. Mid-game beats + ending already persist.
+- Mid-game beats + ending + onboarding/tutorial first-open flags persist via SharedPreferences.
 
 ---
 
 ## 🚀 Future Roadmap (TODOs)
 
 ### 1. Overview Section Enhancements
-- [ ] **Game Lore blurb**: Short explanation of the world / player role + persistent “ultimate goal” reminder (Quest: Craft the Bloodstone).
-- [ ] **Tutorial Access**: Prominent "Replay Tutorial" button.
+- [x] **Game Lore blurb**: Short explanation of the world / player role + persistent “ultimate goal” reminder (Quest: Craft the Bloodstone).
+- [x] **Tutorial Access**: Prominent "Replay Tutorial" button.
 
 ### 2. Statistics Tab
 - [x] **Data Tracking** (Book-o-Stats style; expandable rows for per-type breakdowns):
@@ -96,18 +96,25 @@ This folder contains documentation, prompts, and roadmap details for the AI assi
 - [ ] **Configuration**: Placeholder for future settings (Audio, Notifications, Account management, etc.).
 
 ### 4. Achievements System
+- [x] **UI (Steam-style)**: Achievements tab list — locked rows dimmed, unlocked normal; unlock date; curated global unlock % (1 decimal).
+- [x] **Unlock logic + persistence**: `AchievementsService` + SharedPreferences (`achievements_state`); pure `AchievementEvaluator`; hooks into stats/cells/craft/prestige/story/UI. Preview seeds removed. Thresholds live in `achievement_thresholds.dart` (still balance placeholders). Lifetime unlocks survive prestige (not run-scoped).
+- [x] **Unlock toast**: Steam-style bottom-right popup (slide/fade) on unlock and progressive mid-tier progress; debug Settings trigger + debug-only catalog entry (`debugToastProbe`, `kDebugMode` only).
+- [ ] **Balance pass (follow-up)**: Revisit progressive achievements and any goals with large numbers / lifetime sums (Spark Collector, River of EU, Empty the Tank, Idle Hands, Stockpile, Merge Addict, Tree Climber, Second Chance, Multiplier Mentality, Big Spender, Million Sparks, Reaction Economy, etc.) after real playtime — tune tiers so early unlocks feel earned and late ones stay aspirational.
+- [ ] **Global %**: UI still shows **curated** estimates (`AchievementPresentationExt`); replace with platform analytics / Play Games / Game Center when available (local-first game has no remote DB today).
 - [ ] **Platform Integration**: Research and plan for Google Play Games Services and Apple Game Center integration.
-- [ ] **Achievement List**:
-    - Reach `n` total energy.
-    - Reach `n` energy per second (EPS).
-    - Craft first of each cell/material type.
-    - Craft `n` total amount of a specific material.
-    - Complete tutorial.
-    - Watch final lore cutscene.
+- [x] **Achievement catalog** (no hidden; progressive marked **[P]**; numbers TBD):
+  - **Onboarding:** Apprentice’s First Spark; Lab Hours **[P]**; Still Breathing; Night Shift; I Know This Place
+  - **Energy:** Spark Collector **[P]**; River of EU **[P]**; Empty the Tank; Powers of Ten
+  - **Cells:** Sixteen Chambers; Basic Training **[P]**; Boiling Point; Living Code; Containment Breach; Into the Dark; Maxed Out; Favorite Child
+  - **Production:** Assembly Line **[P]**; Overclocked **[P]**; Dark Matter Factory; Idle Hands; Stockpile
+  - **Crafting:** First Reaction; Base Kit; Merge Addict **[P]**; Pay-As-You-Go; Cold Feet; Elemental Diplomacy; First Fork; Petri Dish Marathon; First Drop; Heart of the Deep; The Stone; Tree Climber **[P]**; Hoarder; Waste Not; Speedrun Reaction; One of Everything Base
+  - **Prestige:** Willing Reset; Second Chance **[P]**; Multiplier Mentality **[P]**; Big Spender Before the Fall; Quick Loop; Efficient Destiny; Best Run
+  - **Story:** Dominion (Bloodstone + ending/epilogue)
+  - **Flavor:** Blueprint of Dominion; Sidebar Tourist; Full Ledger; Opposite Elements; No Shortcuts; Eyes Elsewhere; Ten Distant Pings; Precision Bulk; Lab Ghost; Dedicated Apprentice; Million Sparks; Reaction Economy; Apex Obsession
 
 ### 5. Story Polish (post-features)
-- [ ] **First-open only**: Persist prologue + tutorial `seen` flags in SharedPreferences (stop replaying every launch).
-- [ ] **Persistent goal UI** — Overview (and/or Research header): “Quest: Craft the Bloodstone of Dominion” with one-line lore.
+- [x] **First-open only**: Persist prologue + tutorial `seen` flags in SharedPreferences (stop replaying every launch).
+- [x] **Persistent goal UI** — Overview: “Quest: Craft the Bloodstone of Dominion” with one-line lore.
 - [ ] **Optional idle return** — rare offline dialog: magician “checking on progress” (kind early, greedier late-game).
 
 ### 6. Game Balance & Polish

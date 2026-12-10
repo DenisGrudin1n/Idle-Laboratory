@@ -233,6 +233,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overview => 'Overview';
 
   @override
+  String get overviewLoreTitle => 'Laboratory Lore';
+
+  @override
+  String get overviewLoreBody =>
+      'You are an apprentice alchemist in a hidden laboratory, taken under the magician\'s wing. Beyond these walls the world grows thin and brittle — storms of energy crack where they should not, and light fades from places that once thrived.\n\nYour craft is steady work: grow energy cells, refine reagents, and climb the Research Tree one careful reaction at a time. Prestige when you must; each reset sharpens the laboratory\'s permanent power.\n\nTrust the process. Every spark you farm and every merge you complete brings the magician\'s great work — and hope for the world — closer to completion.';
+
+  @override
+  String get overviewQuestTitle => 'Quest: Craft the Bloodstone of Dominion';
+
+  @override
+  String get overviewQuestDesc =>
+      'Reach the summit of the Research Tree and forge the legendary Bloodstone — the relic the magician claims will restore balance to the world.';
+
+  @override
+  String get overviewTutorialTitle => 'Tutorial Access';
+
+  @override
+  String get overviewTutorialDesc => 'Need a refresher? Replay the prologue and the guided tour of your laboratory.';
+
+  @override
+  String get overviewReplayTutorial => 'Replay Tutorial';
+
+  @override
   String get basicEnergyCell => 'Basic Energy Cell';
 
   @override
@@ -544,6 +567,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debugCraftBloodstone => 'Debug: Craft Bloodstone';
+
+  @override
+  String get debugTriggerTestAchievement => 'Debug: Trigger Test Achievement';
 
   @override
   String get debugStoryBeatDarkMatterUnlock => 'Debug: Lore — Dark Matter Unlock';
@@ -903,4 +929,392 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsBestPrestigeRun => 'Best prestige run energy';
+
+  @override
+  String achievementsUnlockedCount(int unlocked, int total) {
+    return '$unlocked of $total unlocked';
+  }
+
+  @override
+  String achievementUnlockedOn(String date) {
+    return 'Unlocked on $date';
+  }
+
+  @override
+  String achievementGlobalPercent(String percent) {
+    return '$percent% of players have this achievement';
+  }
+
+  @override
+  String achievementProgressLabel(int current, int target) {
+    return '$current / $target';
+  }
+
+  @override
+  String get achievementApprenticeFirstSparkTitle => 'Apprentice\'s First Spark';
+
+  @override
+  String get achievementApprenticeFirstSparkDesc => 'Complete the laboratory tutorial.';
+
+  @override
+  String get achievementLabHoursTitle => 'Lab Hours';
+
+  @override
+  String get achievementLabHoursDesc => 'Accumulate total playtime across sessions.';
+
+  @override
+  String get achievementStillBreathingTitle => 'Still Breathing';
+
+  @override
+  String get achievementStillBreathingDesc => 'Launch the app on 7 different calendar days.';
+
+  @override
+  String get achievementNightShiftTitle => 'Night Shift';
+
+  @override
+  String get achievementNightShiftDesc => 'Generate energy between 2:00 and 5:00 AM local time.';
+
+  @override
+  String get achievementIKnowThisPlaceTitle => 'I Know This Place';
+
+  @override
+  String get achievementIKnowThisPlaceDesc => 'Replay the tutorial from the Overview tab.';
+
+  @override
+  String get achievementSparkCollectorTitle => 'Spark Collector';
+
+  @override
+  String get achievementSparkCollectorDesc => 'Earn lifetime energy across rising tiers.';
+
+  @override
+  String get achievementRiverOfEuTitle => 'River of EU';
+
+  @override
+  String get achievementRiverOfEuDesc => 'Reach rising current EPS milestones.';
+
+  @override
+  String get achievementEmptyTheTankTitle => 'Empty the Tank';
+
+  @override
+  String get achievementEmptyTheTankDesc => 'Spend a huge amount of energy in a single craft reaction.';
+
+  @override
+  String get achievementPowersOfTenTitle => 'Powers of Ten';
+
+  @override
+  String get achievementPowersOfTenDesc => 'Enable Scientific Notation in Settings.';
+
+  @override
+  String get achievementSixteenChambersTitle => 'Sixteen Chambers';
+
+  @override
+  String get achievementSixteenChambersDesc => 'Unlock every energy cell.';
+
+  @override
+  String get achievementBasicTrainingTitle => 'Basic Training';
+
+  @override
+  String get achievementBasicTrainingDesc => 'Level up the Basic Energy Cell through rising tiers.';
+
+  @override
+  String get achievementBoilingPointTitle => 'Boiling Point';
+
+  @override
+  String get achievementBoilingPointDesc => 'Unlock the Steam Cell.';
+
+  @override
+  String get achievementLivingCodeTitle => 'Living Code';
+
+  @override
+  String get achievementLivingCodeDesc => 'Unlock the Genetic Cell.';
+
+  @override
+  String get achievementContainmentBreachTitle => 'Containment Breach';
+
+  @override
+  String get achievementContainmentBreachDesc => 'Unlock the Radiation Cell.';
+
+  @override
+  String get achievementIntoTheDarkTitle => 'Into the Dark';
+
+  @override
+  String get achievementIntoTheDarkDesc => 'Unlock the Dark Matter Cell.';
+
+  @override
+  String get achievementMaxedOutTitle => 'Maxed Out';
+
+  @override
+  String get achievementMaxedOutDesc => 'Raise any one energy cell to its maximum level.';
+
+  @override
+  String get achievementFavoriteChildTitle => 'Favorite Child';
+
+  @override
+  String get achievementFavoriteChildDesc => 'Have one unlocked cell at least 20 levels above every other.';
+
+  @override
+  String get achievementAssemblyLineTitle => 'Assembly Line';
+
+  @override
+  String get achievementAssemblyLineDesc => 'Unlock production for more of your cells.';
+
+  @override
+  String get achievementOverclockedTitle => 'Overclocked';
+
+  @override
+  String get achievementOverclockedDesc => 'Raise any production acceleration through rising tiers.';
+
+  @override
+  String get achievementDarkMatterFactoryTitle => 'Dark Matter Factory';
+
+  @override
+  String get achievementDarkMatterFactoryDesc => 'Max out Dark Matter production acceleration.';
+
+  @override
+  String get achievementIdleHandsTitle => 'Idle Hands';
+
+  @override
+  String get achievementIdleHandsDesc => 'Accumulate a large stock of one cell type from production alone.';
+
+  @override
+  String get achievementStockpileTitle => 'Stockpile';
+
+  @override
+  String get achievementStockpileDesc => 'Hold a large stock of a single cell type.';
+
+  @override
+  String get achievementFirstReactionTitle => 'First Reaction';
+
+  @override
+  String get achievementFirstReactionDesc => 'Complete any crafting reaction.';
+
+  @override
+  String get achievementBaseKitTitle => 'Base Kit';
+
+  @override
+  String get achievementBaseKitDesc => 'Craft each of the 16 base research materials at least once.';
+
+  @override
+  String get achievementMergeAddictTitle => 'Merge Addict';
+
+  @override
+  String get achievementMergeAddictDesc => 'Complete many crafting reactions over your lifetime.';
+
+  @override
+  String get achievementPayAsYouGoTitle => 'Pay-As-You-Go';
+
+  @override
+  String get achievementPayAsYouGoDesc => 'Finish a bulk craft of size 10 or more without cancelling.';
+
+  @override
+  String get achievementColdFeetTitle => 'Cold Feet';
+
+  @override
+  String get achievementColdFeetDesc => 'Cancel a bulk craft while it is still running.';
+
+  @override
+  String get achievementElementalDiplomacyTitle => 'Elemental Diplomacy';
+
+  @override
+  String get achievementElementalDiplomacyDesc => 'Have Heat Shard and Frost Crystal in storage at the same time.';
+
+  @override
+  String get achievementFirstForkTitle => 'First Fork';
+
+  @override
+  String get achievementFirstForkDesc => 'Complete your first merge that uses both reagent slots.';
+
+  @override
+  String get achievementPetriDishMarathonTitle => 'Petri Dish Marathon';
+
+  @override
+  String get achievementPetriDishMarathonDesc => 'Craft Bacterial Sample 25 times.';
+
+  @override
+  String get achievementFirstDropTitle => 'First Drop';
+
+  @override
+  String get achievementFirstDropDesc => 'Craft Blood Drop while your Blood Cell is at least level 10.';
+
+  @override
+  String get achievementHeartOfTheDeepTitle => 'Heart of the Deep';
+
+  @override
+  String get achievementHeartOfTheDeepDesc => 'Craft Abyssal Heart after prestigating at least once.';
+
+  @override
+  String get achievementTheStoneTitle => 'The Stone';
+
+  @override
+  String get achievementTheStoneDesc => 'Craft the Bloodstone of Dominion.';
+
+  @override
+  String get achievementTreeClimberTitle => 'Tree Climber';
+
+  @override
+  String get achievementTreeClimberDesc => 'Raise research tree completion through rising tiers.';
+
+  @override
+  String get achievementHoarderTitle => 'Hoarder';
+
+  @override
+  String get achievementHoarderDesc => 'Have at least one of every unlocked material in storage at once.';
+
+  @override
+  String get achievementWasteNotTitle => 'Waste Not';
+
+  @override
+  String get achievementWasteNotDesc => 'Complete several crafts in one session with no cancellations.';
+
+  @override
+  String get achievementSpeedrunReactionTitle => 'Speedrun Reaction';
+
+  @override
+  String get achievementSpeedrunReactionDesc => 'Complete a craft within the first minute of a session.';
+
+  @override
+  String get achievementOneOfEverythingBaseTitle => 'One of Everything Base';
+
+  @override
+  String get achievementOneOfEverythingBaseDesc => 'Craft all 16 base materials before performing any merge.';
+
+  @override
+  String get achievementWillingResetTitle => 'Willing Reset';
+
+  @override
+  String get achievementWillingResetDesc => 'Prestige for the first time.';
+
+  @override
+  String get achievementSecondChanceTitle => 'Second Chance';
+
+  @override
+  String get achievementSecondChanceDesc => 'Prestige many times across rising tiers.';
+
+  @override
+  String get achievementMultiplierMentalityTitle => 'Multiplier Mentality';
+
+  @override
+  String get achievementMultiplierMentalityDesc => 'Reach rising prestige multiplier milestones.';
+
+  @override
+  String get achievementBigSpenderBeforeTheFallTitle => 'Big Spender Before the Fall';
+
+  @override
+  String get achievementBigSpenderBeforeTheFallDesc => 'Prestige with a huge amount of run energy.';
+
+  @override
+  String get achievementQuickLoopTitle => 'Quick Loop';
+
+  @override
+  String get achievementQuickLoopDesc => 'Prestige twice within 30 minutes.';
+
+  @override
+  String get achievementEfficientDestinyTitle => 'Efficient Destiny';
+
+  @override
+  String get achievementEfficientDestinyDesc => 'Craft the Bloodstone with only a few lifetime prestiges.';
+
+  @override
+  String get achievementBestRunTitle => 'Best Run';
+
+  @override
+  String get achievementBestRunDesc => 'Beat your previous best prestige-run energy.';
+
+  @override
+  String get achievementDominionTitle => 'Dominion';
+
+  @override
+  String get achievementDominionDesc => 'Craft the Bloodstone and watch the ending through to the epilogue.';
+
+  @override
+  String get achievementBlueprintOfDominionTitle => 'Blueprint of Dominion';
+
+  @override
+  String get achievementBlueprintOfDominionDesc => 'Open the Bloodstone detail dialog before you own one.';
+
+  @override
+  String get achievementSidebarTouristTitle => 'Sidebar Tourist';
+
+  @override
+  String get achievementSidebarTouristDesc => 'Visit every main tab at least once.';
+
+  @override
+  String get achievementFullLedgerTitle => 'Full Ledger';
+
+  @override
+  String get achievementFullLedgerDesc => 'Scroll the Statistics screen all the way to the bottom.';
+
+  @override
+  String get achievementOppositeElementsTitle => 'Opposite Elements';
+
+  @override
+  String get achievementOppositeElementsDesc => 'Make Thermal Core your first mid-tier merge.';
+
+  @override
+  String get achievementNoShortcutsTitle => 'No Shortcuts';
+
+  @override
+  String get achievementNoShortcutsDesc => 'Unlock Dark Matter before research completion reaches 50%.';
+
+  @override
+  String get achievementEyesElsewhereTitle => 'Eyes Elsewhere';
+
+  @override
+  String get achievementEyesElsewhereDesc => 'Complete a craft while not on the Crafting main tab.';
+
+  @override
+  String get achievementTenDistantPingsTitle => 'Ten Distant Pings';
+
+  @override
+  String get achievementTenDistantPingsDesc => 'Let the storage badge reach 10 while staying off the Crafting tab.';
+
+  @override
+  String get achievementPrecisionBulkTitle => 'Precision Bulk';
+
+  @override
+  String get achievementPrecisionBulkDesc => 'Start a bulk craft at the exact maximum affordable quantity.';
+
+  @override
+  String get achievementLabGhostTitle => 'Lab Ghost';
+
+  @override
+  String get achievementLabGhostDesc => 'Return to the lab after being away for at least 15 minutes.';
+
+  @override
+  String get achievementDedicatedApprenticeTitle => 'Dedicated Apprentice';
+
+  @override
+  String get achievementDedicatedApprenticeDesc => 'Keep a continuous session running for at least 30 minutes.';
+
+  @override
+  String get achievementMillionSparksTitle => 'Million Sparks';
+
+  @override
+  String get achievementMillionSparksDesc => 'Produce a huge lifetime total of cells.';
+
+  @override
+  String get achievementReactionEconomyTitle => 'Reaction Economy';
+
+  @override
+  String get achievementReactionEconomyDesc => 'Spend a huge lifetime total of EU on crafting.';
+
+  @override
+  String get achievementApexObsessionTitle => 'Apex Obsession';
+
+  @override
+  String get achievementApexObsessionDesc =>
+      'Open the Bloodstone detail dialog in three different sessions before crafting it.';
+
+  @override
+  String get achievementToastUnlocked => 'Achievement Unlocked';
+
+  @override
+  String get achievementToastProgress => 'Achievement Progress';
+
+  @override
+  String get achievementDebugToastProbeTitle => '[DEBUG] Toast Probe';
+
+  @override
+  String get achievementDebugToastProbeDesc =>
+      'Debug-only progressive achievement for testing unlock toasts. Not in release builds.';
 }

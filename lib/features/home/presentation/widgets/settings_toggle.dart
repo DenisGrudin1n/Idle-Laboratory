@@ -7,6 +7,7 @@ import 'package:idle_laboratory/core/enums/story_beat_id.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/settings/settings_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 
@@ -35,7 +36,13 @@ class SettingsToggle extends StatelessWidget {
                       child: Text(context.l10n.scientificNotation, style: context.styles.bodyLabel),
                     ),
                     InkWell(
-                      onTap: () => context.read<SettingsBloc>().add(const SettingsEvent.toggleScientificNotation()),
+                      onTap: () {
+                        final enabling = !isScientific;
+                        context.read<SettingsBloc>().add(const SettingsEvent.toggleScientificNotation());
+                        if (enabling) {
+                          context.read<AchievementsBloc>().add(const AchievementsEvent.scientificNotationEnabled());
+                        }
+                      },
                       borderRadius: BorderRadius.circular(8),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -81,6 +88,8 @@ class SettingsToggle extends StatelessWidget {
                     ),
                     const Divider(height: 1),
                     const _DebugCraftBloodstoneTile(),
+                    const Divider(height: 1),
+                    const _DebugTriggerTestAchievementTile(),
                   ],
                 ),
               ),
@@ -125,6 +134,24 @@ class _DebugCraftBloodstoneTile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Text(context.l10n.debugCraftBloodstone, style: context.styles.bodyLabel),
+        ),
+      ),
+    );
+  }
+}
+
+class _DebugTriggerTestAchievementTile extends StatelessWidget {
+  const _DebugTriggerTestAchievementTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => context.read<AchievementsBloc>().add(const AchievementsEvent.debugTriggerTestAchievement()),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Text(context.l10n.debugTriggerTestAchievement, style: context.styles.bodyLabel),
         ),
       ),
     );

@@ -4,9 +4,11 @@ import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/main_navigation_tab.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_controller.dart';
+import 'package:idle_laboratory/features/home/presentation/widgets/achievements/achievements_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/cells/cell_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/crafting/crafting_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/main_navigation_bar.dart';
@@ -22,12 +24,30 @@ class CellsScreen extends StatefulWidget {
 }
 
 class _CellsScreenState extends State<CellsScreen> {
+  var _onboardingInFlight = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      playPrologueThenTutorial(context);
+      if (!mounted) return;
+      final tab = context.read<NavigationBloc>().state.mainTab;
+      context.read<AchievementsBloc>().add(AchievementsEvent.mainTabVisited(tab));
+      _playPendingOnboarding();
     });
+  }
+
+  Future<void> _playPendingOnboarding() async {
+    if (!mounted || _onboardingInFlight) return;
+    final lore = context.read<StoryLoreBloc>();
+    if (!lore.state.pendingOnboardingPlay) return;
+
+    _onboardingInFlight = true;
+    try {
+      await playPrologueThenTutorial(context);
+    } finally {
+      _onboardingInFlight = false;
+    }
   }
 
   Widget _buildContent(MainNavigationTab selectedTab) => switch (selectedTab) {
@@ -35,14 +55,33 @@ class _CellsScreenState extends State<CellsScreen> {
     MainNavigationTab.crafting => const CraftingContent(),
     MainNavigationTab.settings => const SettingsToggle(),
     MainNavigationTab.statistics => const StatisticsContent(),
-    MainNavigationTab.achievements => const SizedBox.shrink(),
+    MainNavigationTab.achievements => const AchievementsContent(),
   };
+
+  void _maybeShowTabTutorial({
+    required BuildContext context,
+    required NavigationState state,
+  }) {
+    if (state.mainTab == MainNavigationTab.cells) {
+      TutorialController.maybeShowTabTutorial(context, cellsTab: state.cellsTab);
+    } else if (state.mainTab == MainNavigationTab.crafting) {
+      TutorialController.maybeShowTabTutorial(context, craftingTab: state.craftingTab);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final color = context.color;
     return MultiBlocListener(
       listeners: [
+        BlocListener<StoryLoreBloc, StoryLoreState>(
+          listenWhen: (prev, curr) => curr.pendingOnboardingPlay && !prev.pendingOnboardingPlay,
+          listener: (context, state) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _playPendingOnboarding();
+            });
+          },
+        ),
         BlocListener<StoryLoreBloc, StoryLoreState>(
           listenWhen: (prev, curr) => curr.pendingBeat != null && prev.pendingBeat != curr.pendingBeat,
           listener: (context, state) {
@@ -63,18 +102,17 @@ class _CellsScreenState extends State<CellsScreen> {
               await playStoryEndingSequence(context);
               if (!context.mounted) return;
               context.read<StoryLoreBloc>().add(const StoryLoreEvent.endingSequenceCompleted());
+              context.read<AchievementsBloc>().add(const AchievementsEvent.endingSequenceCompleted());
             });
           },
         ),
         BlocListener<NavigationBloc, NavigationState>(
           listenWhen: (prev, curr) => prev.mainTab != curr.mainTab,
           listener: (context, state) {
+            context.read<AchievementsBloc>().add(AchievementsEvent.mainTabVisited(state.mainTab));
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (state.mainTab == MainNavigationTab.cells) {
-                TutorialController.showTabTutorial(context, cellsTab: state.cellsTab);
-              } else if (state.mainTab == MainNavigationTab.crafting) {
-                TutorialController.showTabTutorial(context, craftingTab: state.craftingTab);
-              }
+              if (!context.mounted) return;
+              _maybeShowTabTutorial(context: context, state: state);
             });
           },
         ),

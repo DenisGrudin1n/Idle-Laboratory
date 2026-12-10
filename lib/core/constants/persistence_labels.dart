@@ -20,9 +20,16 @@ class PersistenceLabels {
 
   static const prestigeDispose = 'prestige dispose save';
 
+  static const tutorialOnboardingMigrate = 'tutorial onboarding migrate';
+
   static const statisticsLoad = 'statistics load';
   static const statisticsSessionStart = 'statistics session start';
   static const statisticsSave = 'statistics save';
   static const statisticsAutosave = 'statistics autosave';
   static const statisticsDispose = 'statistics dispose save';
+
+  static const achievementsLoad = 'achievements load';
+  static const achievementsSave = 'achievements save';
+  static const achievementsAutosave = 'achievements autosave';
+  static const achievementsDispose = 'achievements dispose save';
 }

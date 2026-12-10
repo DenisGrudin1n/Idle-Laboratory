@@ -8,10 +8,12 @@ import 'package:idle_laboratory/core/enums/crafting_tab.dart';
 import 'package:idle_laboratory/core/enums/magician_emotion.dart';
 import 'package:idle_laboratory/core/enums/tutorial_target_id.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
+import 'package:idle_laboratory/core/extensions/tutorial_segment_ext.dart';
 import 'package:idle_laboratory/core/theme/app_color.dart';
 import 'package:idle_laboratory/core/theme/app_textstyles.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/core/widgets/magician_sprite.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 class TutorialController {
@@ -32,12 +34,17 @@ class TutorialController {
   static final GlobalKey researchTreeKey = GlobalKey();
   static final GlobalKey researchGoalKey = GlobalKey();
 
-  static void showTutorial(BuildContext context) {
+  static void showTutorial(BuildContext context, {VoidCallback? onFinish}) {
     final targets = _createTargets(context);
-    _showTargets(context, targets);
+    _showTargets(context, targets, onFinish: onFinish);
   }
 
-  static void showTabTutorial(BuildContext context, {CellsTab? cellsTab, CraftingTab? craftingTab}) {
+  static void showTabTutorial(
+    BuildContext context, {
+    CellsTab? cellsTab,
+    CraftingTab? craftingTab,
+    VoidCallback? onFinish,
+  }) {
     final targets = switch ((cellsTab, craftingTab)) {
       (CellsTab.production, _) => _createProductionTargets(context),
       (_, CraftingTab.crafting) => _createCraftingTargets(context),
@@ -47,8 +54,30 @@ class TutorialController {
     };
 
     if (targets.isNotEmpty) {
-      _showTargets(context, targets);
+      _showTargets(context, targets, onFinish: onFinish);
+    } else {
+      onFinish?.call();
     }
+  }
+
+  /// First-visit tab coach marks; no-ops while onboarding is pending or segment seen.
+  static void maybeShowTabTutorial(
+    BuildContext context, {
+    CellsTab? cellsTab,
+    CraftingTab? craftingTab,
+  }) {
+    final segment = cellsTab?.tutorialSegment ?? craftingTab?.tutorialSegment;
+    if (segment == null) return;
+
+    final lore = context.read<StoryLoreBloc>();
+    if (lore.state.hasSeenTutorialSegment(segment) || lore.state.pendingOnboardingPlay) return;
+
+    showTabTutorial(
+      context,
+      cellsTab: cellsTab,
+      craftingTab: craftingTab,
+      onFinish: () => lore.add(StoryLoreEvent.tutorialSegmentCompleted(segment)),
+    );
   }
 
   static void _showTargets(BuildContext context, List<TargetFocus> targets, {VoidCallback? onFinish}) {

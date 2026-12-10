@@ -11,4 +11,8 @@ class StoryLoreEvent with _$StoryLoreEvent {
   const factory StoryLoreEvent.prologuePageChanged(int pageIndex) = _ProloguePageChanged;
   const factory StoryLoreEvent.prologueNextPage() = _PrologueNextPage;
   const factory StoryLoreEvent.prologueReset() = _PrologueReset;
+  const factory StoryLoreEvent.onboardingCompleted() = _OnboardingCompleted;
+  const factory StoryLoreEvent.replayOnboarding() = _ReplayOnboarding;
+  const factory StoryLoreEvent.tutorialSegmentCompleted(TutorialSegmentId segment) =
+      _TutorialSegmentCompleted;
 }

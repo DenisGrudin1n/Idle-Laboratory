@@ -7,6 +7,7 @@ import 'package:idle_laboratory/core/helper/get_it_service_locator.dart';
 import 'package:idle_laboratory/core/router/app_router.dart';
 import 'package:idle_laboratory/core/theme/app_theme.dart';
 import 'package:idle_laboratory/core/widgets/cell_loop_animation_scope.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/cells/cells_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/crafting/crafting_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/energy/energy_bloc.dart';
@@ -14,9 +15,10 @@ import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navi
 import 'package:idle_laboratory/features/home/presentation/blocs/prestige/prestige_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/settings/settings_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/statistics/statistics_bloc.dart';
-import 'package:idle_laboratory/features/home/presentation/blocs/storage/badge/storage_badge_cubit.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/storage/badge/storage_badge_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/storage/storage_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
+import 'package:idle_laboratory/features/home/presentation/widgets/achievements/achievement_toast_host.dart';
 import 'package:idle_laboratory/l10n/app_localizations.dart';
 
 class AppWidget extends StatelessWidget {
@@ -34,9 +36,10 @@ class AppWidget extends StatelessWidget {
       // Tab-scoped domains stay inert until UI mounts (`setWatching` / first event).
       BlocProvider(create: (_) => getIt<CraftingBloc>()),
       BlocProvider(create: (_) => getIt<StorageBloc>()),
-      BlocProvider(create: (_) => getIt<StorageBadgeCubit>()),
+      BlocProvider(create: (_) => getIt<StorageBadgeBloc>()),
       BlocProvider(create: (_) => getIt<StoryLoreBloc>()),
       BlocProvider(create: (_) => getIt<StatisticsBloc>()),
+      BlocProvider(create: (_) => getIt<AchievementsBloc>()),
       BlocProvider(create: (_) => getIt<AppLayoutBloc>()),
     ],
     child: CellLoopAnimationScope(
@@ -62,6 +65,7 @@ class AppWidget extends StatelessWidget {
               ],
               supportedLocales: const [Locale('en')],
               debugShowCheckedModeBanner: false,
+              builder: (context, child) => AchievementToastHost(child: child ?? const SizedBox.shrink()),
             ),
           );
         },
