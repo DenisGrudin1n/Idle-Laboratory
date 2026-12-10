@@ -2,9 +2,9 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:idle_laboratory/core/constants/achievements_catalog.dart';
 import 'package:idle_laboratory/core/extensions/achievement_l10n_ext.dart';
 import 'package:idle_laboratory/core/extensions/achievement_panel_colors_ext.dart';
+import 'package:idle_laboratory/core/extensions/achievement_presentation_ext.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/features/home/domain/models/achievement_toast_event.dart';
@@ -24,7 +24,6 @@ class AchievementToastCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final color = context.color;
-    final definition = AchievementsCatalog.byId(event.id);
     final isUnlock = event.kind == AchievementToastKind.unlocked;
     final header = isUnlock ? l10n.achievementToastUnlocked : l10n.achievementToastProgress;
     final iconBox = isMobile ? 40.0 : 60.0;
@@ -95,7 +94,7 @@ class AchievementToastCard extends StatelessWidget {
                               border: Border.all(color: color.primary.withValues(alpha: 0.45)),
                             ),
                             child: HugeIcon(
-                              icon: definition.icon,
+                              icon: event.id.icon,
                               size: iconBox * 0.55,
                               color: color.primary,
                               strokeWidth: 1.7,

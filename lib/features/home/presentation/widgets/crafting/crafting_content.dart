@@ -3,12 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:idle_laboratory/core/enums/crafting_tab.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/extensions/crafting_tab_l10n_ext.dart';
-import 'package:idle_laboratory/core/extensions/tutorial_segment_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
 import 'package:idle_laboratory/core/widgets/top_navigation_bar.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
-import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_controller.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/crafting/crafting_interface_panel.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/research/research_tree_view.dart';
@@ -24,15 +22,7 @@ class CraftingContent extends StatelessWidget {
     listener: (context, state) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
-        final segment = state.craftingTab.tutorialSegment;
-        if (segment == null) return;
-        final lore = context.read<StoryLoreBloc>();
-        if (lore.state.hasSeenTutorialSegment(segment) || lore.state.pendingOnboardingPlay) return;
-        TutorialController.showTabTutorial(
-          context,
-          craftingTab: state.craftingTab,
-          onFinish: () => lore.add(StoryLoreEvent.tutorialSegmentCompleted(segment)),
-        );
+        TutorialController.maybeShowTabTutorial(context, craftingTab: state.craftingTab);
       });
     },
     child: BlocSelector<NavigationBloc, NavigationState, CraftingTab>(

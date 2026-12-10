@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/extensions/achievement_l10n_ext.dart';
+import 'package:idle_laboratory/core/extensions/achievement_presentation_ext.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/core/widgets/app_divider.dart';
@@ -100,8 +101,8 @@ class _AchievementsContentState extends State<AchievementsContent> {
   List<AchievementListItem> _sortedByRarityThenTitle(List<AchievementListItem> source, AppLocalizations l10n) {
     final items = List<AchievementListItem>.of(source)
       ..sort((a, b) {
-        final byPercent = b.definition.estimatedGlobalUnlockPercent.compareTo(
-          a.definition.estimatedGlobalUnlockPercent,
+        final byPercent = b.definition.id.estimatedGlobalUnlockPercent.compareTo(
+          a.definition.id.estimatedGlobalUnlockPercent,
         );
         if (byPercent != 0) return byPercent;
         return a.definition.id.title(l10n).toLowerCase().compareTo(b.definition.id.title(l10n).toLowerCase());

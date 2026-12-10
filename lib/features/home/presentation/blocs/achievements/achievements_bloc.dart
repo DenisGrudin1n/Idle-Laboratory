@@ -12,85 +12,12 @@ import 'package:idle_laboratory/features/home/domain/services/achievements_servi
 import 'package:injectable/injectable.dart';
 
 part 'achievements_event.dart';
+part 'achievements_state.dart';
 part 'achievements_bloc.freezed.dart';
-
-/// Per-row UI model for the Achievements tab.
-class AchievementListItem {
-  const AchievementListItem({
-    required this.definition,
-    required this.tierProgress,
-    this.unlockedAt,
-  });
-
-  final AchievementDefinition definition;
-  final DateTime? unlockedAt;
-
-  /// Completed tiers toward [AchievementDefinition.tierCount] (0 = locked start).
-  final int tierProgress;
-
-  bool get isUnlocked => unlockedAt != null;
-
-  int get clampedTierProgress {
-    final max = definition.tierCount;
-    if (tierProgress < 0) return 0;
-    if (tierProgress > max) return max;
-    return tierProgress;
-  }
-}
-
-class AchievementsState {
-  const AchievementsState({
-    required this.items,
-    this.latestToast,
-    this.toastNonce = 0,
-  });
-
-  factory AchievementsState.fromProgress(
-    AchievementsProgressModel progress, {
-    AchievementToastEvent? latestToast,
-    int toastNonce = 0,
-  }) {
-    final items = AchievementsCatalog.all
-        .map((definition) {
-          final entry = progress.entries[definition.id.name];
-          final unlockedMs = entry?.unlockedAtEpochMs;
-          return AchievementListItem(
-            definition: definition,
-            unlockedAt: unlockedMs == null ? null : DateTime.fromMillisecondsSinceEpoch(unlockedMs),
-            tierProgress: entry?.tierProgress ?? 0,
-          );
-        })
-        .toList(growable: false);
-    return AchievementsState(items: items, latestToast: latestToast, toastNonce: toastNonce);
-  }
-
-  final List<AchievementListItem> items;
-
-  /// Latest toast payload for [AchievementToastHost] (via [toastNonce] changes).
-  final AchievementToastEvent? latestToast;
-
-  /// Bumps whenever a new toast should play (including repeats of the same id).
-  final int toastNonce;
-
-  int get unlockedCount => items.where((item) => item.isUnlocked).length;
-  int get totalCount => items.length;
-
-  AchievementsState copyWith({
-    List<AchievementListItem>? items,
-    AchievementToastEvent? latestToast,
-    int? toastNonce,
-  }) =>
-      AchievementsState(
-        items: items ?? this.items,
-        latestToast: latestToast ?? this.latestToast,
-        toastNonce: toastNonce ?? this.toastNonce,
-      );
-}
 
 @injectable
 class AchievementsBloc extends SafeBloc<AchievementsEvent, AchievementsState> {
-  AchievementsBloc(this._achievementsService)
-      : super(AchievementsState.fromProgress(AchievementsProgressModel.initial())) {
+  AchievementsBloc(this._achievementsService) : super(AchievementsState.fromProgress(AchievementsProgressModel.initial())) {
     on<_Started>(_onStarted);
     on<_SetWatching>(_onSetWatching);
     on<_ProgressUpdated>(_onProgressUpdated);

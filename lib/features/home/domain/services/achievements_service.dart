@@ -5,7 +5,6 @@ import 'package:idle_laboratory/core/constants/achievement_thresholds.dart';
 import 'package:idle_laboratory/core/constants/achievements_catalog.dart';
 import 'package:idle_laboratory/core/constants/game_balance.dart';
 import 'package:idle_laboratory/core/constants/persistence_labels.dart';
-import 'package:idle_laboratory/core/enums/achievement_id.dart';
 import 'package:idle_laboratory/core/enums/cell_id.dart';
 import 'package:idle_laboratory/core/enums/main_navigation_tab.dart';
 import 'package:idle_laboratory/core/enums/research_material_id.dart';
@@ -147,8 +146,10 @@ class AchievementsService {
             const Duration(milliseconds: GameBalance.statisticsUiEmitThrottleMs),
             trailing: true,
           )
-          .listen((_) => _scheduleEvaluate()),
-      _energyService.energy$.listen(_onEnergyTick),
+          .listen((_) {
+            _checkNightShift();
+            _scheduleEvaluate();
+          }),
       _craftingService.reactionStatus$.listen(_onReactionStatus),
       _cellsService.cells$.listen(_onCellsChanged),
       _storageService.inventoryModel$.listen(_onInventoryModel),
@@ -174,6 +175,7 @@ class AchievementsService {
   }
 
   void _onSessionTick() {
+    _checkNightShift();
     final started = _sessionStartedAt;
     if (started == null || _dedicatedApprenticeReady) return;
     if (_now().difference(started) >= AchievementThresholds.dedicatedApprenticeSession) {
@@ -197,7 +199,8 @@ class AchievementsService {
     return '$y-$m-$d';
   }
 
-  void _onEnergyTick(BigNumber energy) {
+  /// Night Shift on throttled evaluate / session tick — never on raw `energy$`.
+  void _checkNightShift() {
     if (current.nightShiftTriggered) return;
     if (_energyService.currentEPS <= BigNumber.zero()) return;
     final hour = _now().hour;
@@ -530,12 +533,11 @@ class AchievementsService {
     var changed = false;
 
     for (final definition in AchievementsCatalog.all) {
-      if (definition.id == AchievementId.debugToastProbe) continue;
-
       final desired = tiers[definition.id] ?? 0;
       final key = definition.id.name;
       final existing = entries[key] ?? const AchievementEntryModel();
-      var tierProgress = existing.tierProgress;
+      final previousTier = existing.tierProgress;
+      var tierProgress = previousTier;
       var unlockedAt = existing.unlockedAtEpochMs;
       final wasUnlocked = unlockedAt != null;
 
@@ -560,6 +562,15 @@ class AchievementsService {
           AchievementToastEvent(
             id: definition.id,
             kind: AchievementToastKind.unlocked,
+            tierProgress: tierProgress,
+            tierCount: definition.tierCount,
+          ),
+        );
+      } else if (definition.isProgressive && desired > previousTier) {
+        toastQueue.add(
+          AchievementToastEvent(
+            id: definition.id,
+            kind: AchievementToastKind.progress,
             tierProgress: tierProgress,
             tierCount: definition.tierCount,
           ),

@@ -208,4 +208,22 @@ void main() {
     expect(service.current.coldFeetTriggered, isTrue);
     expect(service.current.entries['coldFeet']?.unlockedAtEpochMs, isNotNull);
   });
+
+  test('lifetime unlocks survive prestige (achievements are not run-scoped)', () async {
+    when(() => storyLore.isTutorialSegmentSeen(TutorialSegmentId.onboarding)).thenReturn(true);
+
+    final service = buildService();
+    addTearDown(service.dispose);
+    await service.ready;
+
+    expect(service.current.entries['apprenticeFirstSpark']?.unlockedAtEpochMs, isNotNull);
+    final before = Map<String, AchievementEntryModel>.of(service.current.entries);
+
+    service.notifyPrestige(energyAtPrestige: BigNumber(1, 6));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(service.current.entries['apprenticeFirstSpark']?.unlockedAtEpochMs, before['apprenticeFirstSpark']?.unlockedAtEpochMs);
+    expect(service.current.tutorialCompleted, isTrue);
+    expect(service.current.entries.length, greaterThanOrEqualTo(before.length));
+  });
 }

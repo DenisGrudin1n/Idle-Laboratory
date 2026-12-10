@@ -97,10 +97,10 @@ This folder contains documentation, prompts, and roadmap details for the AI assi
 
 ### 4. Achievements System
 - [x] **UI (Steam-style)**: Achievements tab list — locked rows dimmed, unlocked normal; unlock date; curated global unlock % (1 decimal).
-- [x] **Unlock logic + persistence**: `AchievementsService` + SharedPreferences (`achievements_state`); pure `AchievementEvaluator`; hooks into stats/cells/craft/prestige/story/UI. Preview seeds removed. Thresholds live in `achievement_thresholds.dart` (still balance placeholders).
-- [x] **Unlock toast**: Steam-style bottom-right popup (slide/fade) on unlock; debug Settings trigger + debug-only catalog entry (`debugToastProbe`, `kDebugMode` only).
+- [x] **Unlock logic + persistence**: `AchievementsService` + SharedPreferences (`achievements_state`); pure `AchievementEvaluator`; hooks into stats/cells/craft/prestige/story/UI. Preview seeds removed. Thresholds live in `achievement_thresholds.dart` (still balance placeholders). Lifetime unlocks survive prestige (not run-scoped).
+- [x] **Unlock toast**: Steam-style bottom-right popup (slide/fade) on unlock and progressive mid-tier progress; debug Settings trigger + debug-only catalog entry (`debugToastProbe`, `kDebugMode` only).
 - [ ] **Balance pass (follow-up)**: Revisit progressive achievements and any goals with large numbers / lifetime sums (Spark Collector, River of EU, Empty the Tank, Idle Hands, Stockpile, Merge Addict, Tree Climber, Second Chance, Multiplier Mentality, Big Spender, Million Sparks, Reaction Economy, etc.) after real playtime — tune tiers so early unlocks feel earned and late ones stay aspirational.
-- [ ] **Global %**: Replace curated estimates with platform analytics / Play Games / Game Center when available (local-first game has no remote DB today).
+- [ ] **Global %**: UI still shows **curated** estimates (`AchievementPresentationExt`); replace with platform analytics / Play Games / Game Center when available (local-first game has no remote DB today).
 - [ ] **Platform Integration**: Research and plan for Google Play Games Services and Apple Game Center integration.
 - [x] **Achievement catalog** (no hidden; progressive marked **[P]**; numbers TBD):
   - **Onboarding:** Apprentice’s First Spark; Lab Hours **[P]**; Still Breathing; Night Shift; I Know This Place

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/main_navigation_tab.dart';
-import 'package:idle_laboratory/core/extensions/tutorial_segment_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
@@ -64,28 +63,9 @@ class _CellsScreenState extends State<CellsScreen> {
     required NavigationState state,
   }) {
     if (state.mainTab == MainNavigationTab.cells) {
-      final segment = state.cellsTab.tutorialSegment;
-      if (segment == null) return;
-      final lore = context.read<StoryLoreBloc>();
-      if (lore.state.hasSeenTutorialSegment(segment) || lore.state.pendingOnboardingPlay) return;
-      TutorialController.showTabTutorial(
-        context,
-        cellsTab: state.cellsTab,
-        onFinish: () => lore.add(StoryLoreEvent.tutorialSegmentCompleted(segment)),
-      );
-      return;
-    }
-
-    if (state.mainTab == MainNavigationTab.crafting) {
-      final segment = state.craftingTab.tutorialSegment;
-      if (segment == null) return;
-      final lore = context.read<StoryLoreBloc>();
-      if (lore.state.hasSeenTutorialSegment(segment) || lore.state.pendingOnboardingPlay) return;
-      TutorialController.showTabTutorial(
-        context,
-        craftingTab: state.craftingTab,
-        onFinish: () => lore.add(StoryLoreEvent.tutorialSegmentCompleted(segment)),
-      );
+      TutorialController.maybeShowTabTutorial(context, cellsTab: state.cellsTab);
+    } else if (state.mainTab == MainNavigationTab.crafting) {
+      TutorialController.maybeShowTabTutorial(context, craftingTab: state.craftingTab);
     }
   }
 

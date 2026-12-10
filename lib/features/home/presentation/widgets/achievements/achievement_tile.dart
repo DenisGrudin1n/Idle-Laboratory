@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:idle_laboratory/core/extensions/achievement_l10n_ext.dart';
 import 'package:idle_laboratory/core/extensions/achievement_panel_colors_ext.dart';
+import 'package:idle_laboratory/core/extensions/achievement_presentation_ext.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
@@ -23,10 +24,12 @@ class AchievementTile extends StatelessWidget {
     final titleSize = isMobile ? 13.0 : 16.0;
     final bodySize = isMobile ? 11.0 : 13.0;
     final metaSize = isMobile ? 9.0 : 10.5;
-    final percent = item.definition.estimatedGlobalUnlockPercent.toStringAsFixed(1);
+    final percent = item.definition.id.estimatedGlobalUnlockPercent.toStringAsFixed(1);
     final unlockedLabel = item.unlockedAt == null
         ? null
-        : l10n.achievementUnlockedOn(DateFormat('MMM d, y, h:mm a').format(item.unlockedAt!));
+        : l10n.achievementUnlockedOn(
+            DateFormat.yMMMd(Localizations.localeOf(context).toString()).add_jm().format(item.unlockedAt!),
+          );
 
     return Opacity(
       opacity: opacity,
@@ -52,7 +55,7 @@ class AchievementTile extends StatelessWidget {
                     ),
                   ),
                   child: HugeIcon(
-                    icon: item.definition.icon,
+                    icon: item.definition.id.icon,
                     size: iconSize * 0.62,
                     color: unlocked ? color.primary : color.primaryText.withValues(alpha: 0.7),
                     strokeWidth: 1.6,
