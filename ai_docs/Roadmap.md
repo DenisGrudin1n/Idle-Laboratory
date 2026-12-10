@@ -123,8 +123,8 @@ This folder contains documentation, prompts, and roadmap details for the AI assi
 - [ ] **General UI/UX**: Continuous improvements to the "gaming" aesthetic across all tabs.
 
 ### 7. Monetization & Support
-- [ ] **"Buy Me a Coffee"**: Add a simple, non-intrusive donation button (e.g., in Settings or Overview) for players who want to support the developer.
-- [ ] **Platform Integration**: Use `url_launcher` or similar to redirect to a support page (PayPal, Ko-fi, etc.).
+- [x] **Tip jar (Ko-fi)**: Support main tab (after Achievements) — short thank-you copy + one-time tip CTA.
+- [x] **Platform Integration**: `url_launcher` opens `SupportLinks.koFiUrl` (`https://ko-fi.com/denisgrudinin`) in an external browser.
 
 ### 8. Offline Progress
 - [ ] **Time Tracking**: Calculate the duration the user was away from the app.

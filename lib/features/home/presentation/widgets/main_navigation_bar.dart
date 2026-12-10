@@ -102,7 +102,13 @@ class _DrawerTab extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 12, vertical: verticalPadding),
             child: Row(
               children: [
-                Icon(tab.icon, color: context.color.primaryText, size: 16),
+                Icon(
+                  tab.icon,
+                  color: tab == MainNavigationTab.support
+                      ? context.color.supportNavIcon
+                      : context.color.primaryText,
+                  size: 16,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(label, style: context.styles.navigationLabel(isActive: isActive)),

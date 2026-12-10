@@ -11,6 +11,7 @@ import 'package:idle_laboratory/core/theme/app_theme.dart';
 import 'package:idle_laboratory/features/home/domain/models/achievement_toast_event.dart';
 import 'package:idle_laboratory/features/home/domain/models/achievements_progress_model/achievements_progress_model.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/achievements/toast_queue/achievement_toast_queue_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/achievements/achievement_toast.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/achievements/achievement_toast_host.dart';
 import 'package:idle_laboratory/l10n/app_localizations.dart';
@@ -65,6 +66,7 @@ void main() {
         providers: [
           BlocProvider<AppLayoutBloc>.value(value: layoutBloc),
           BlocProvider<AchievementsBloc>.value(value: achievementsBloc),
+          BlocProvider(create: (_) => AchievementToastQueueBloc()),
         ],
         child: MaterialApp(
           theme: AppTheme.defaultTheme,

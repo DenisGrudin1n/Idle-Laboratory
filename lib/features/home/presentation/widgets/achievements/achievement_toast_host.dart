@@ -6,11 +6,12 @@ import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/features/home/domain/models/achievement_toast_event.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/achievements/toast_queue/achievement_toast_queue_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/achievements/achievement_toast.dart';
 
-/// Bottom-right overlay that queues Steam-style achievement toasts.
+/// Bottom-right overlay that plays queued Steam-style achievement toasts.
 ///
-/// Listens to [AchievementsBloc] only (UI → BLoC); no services / getIt here.
+/// Owns only [AnimationController]; queue/current toast come from injectable BLoCs.
 class AchievementToastHost extends StatefulWidget {
   const AchievementToastHost({required this.child, super.key});
 
@@ -25,20 +26,16 @@ class _AchievementToastHostState extends State<AchievementToastHost> with Ticker
   static const _hold = Duration(milliseconds: 3200);
   static const _slideOut = Duration(milliseconds: 360);
 
-  final List<AchievementToastEvent> _queue = [];
-  AchievementToastEvent? _current;
-  var _busy = false;
-
   late final AnimationController _controller;
   late final Animation<Offset> _slide;
   late final Animation<double> _fade;
   late final Animation<double> _scale;
+  var _playing = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: _slideIn);
-    // Rise from below into the bottom-right corner (not slide-in from the right).
     _slide = Tween<Offset>(begin: const Offset(0, 1.25), end: Offset.zero).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
     );
@@ -48,21 +45,9 @@ class _AchievementToastHostState extends State<AchievementToastHost> with Ticker
     );
   }
 
-  void _enqueue(AchievementToastEvent event) {
-    _queue.add(event);
-    unawaited(_pump());
-  }
-
-  Future<void> _pump() async {
-    if (_busy || !mounted) return;
-    if (_queue.isEmpty) {
-      setState(() => _current = null);
-      return;
-    }
-
-    _busy = true;
-    final next = _queue.removeAt(0);
-    setState(() => _current = next);
+  Future<void> _playPresentation(BuildContext context) async {
+    if (_playing || !mounted) return;
+    _playing = true;
 
     _controller.duration = _slideIn;
     await _controller.forward(from: 0);
@@ -75,8 +60,11 @@ class _AchievementToastHostState extends State<AchievementToastHost> with Ticker
     await _controller.reverse();
     if (!mounted) return;
 
-    _busy = false;
-    unawaited(_pump());
+    _playing = false;
+    if (!context.mounted) return;
+    context.read<AchievementToastQueueBloc>().add(
+          const AchievementToastQueueEvent.presentationFinished(),
+        );
   }
 
   @override
@@ -87,49 +75,68 @@ class _AchievementToastHostState extends State<AchievementToastHost> with Ticker
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AchievementsBloc, AchievementsState>(
-      listenWhen: (previous, current) =>
-          current.latestToast != null && previous.toastNonce != current.toastNonce,
-      listener: (context, state) {
-        final toast = state.latestToast;
-        if (toast != null) _enqueue(toast);
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AchievementsBloc, AchievementsState>(
+          listenWhen: (previous, current) =>
+              current.latestToast != null && previous.toastNonce != current.toastNonce,
+          listener: (context, state) {
+            final toast = state.latestToast;
+            if (toast == null) return;
+            context.read<AchievementToastQueueBloc>().add(
+                  AchievementToastQueueEvent.enqueue(toast),
+                );
+          },
+        ),
+        BlocListener<AchievementToastQueueBloc, AchievementToastQueueState>(
+          listenWhen: (previous, current) =>
+              current.current != null && previous.current != current.current,
+          listener: (context, state) {
+            unawaited(_playPresentation(context));
+          },
+        ),
+      ],
       child: Stack(
         children: [
           widget.child,
-          if (_current != null)
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: SafeArea(
-                child: BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
-                  selector: (state) => state.appVersion,
-                  builder: (context, appVersion) {
-                    final isMobile = appVersion == AppVersionEnum.mobile;
-                    final padding = EdgeInsets.fromLTRB(
-                      isMobile ? 10 : 20,
-                      0,
-                      isMobile ? 10 : 20,
-                      isMobile ? 10 : 20,
-                    );
-                    return Padding(
-                      padding: padding,
-                      child: SlideTransition(
-                        position: _slide,
-                        child: FadeTransition(
-                          opacity: _fade,
-                          child: ScaleTransition(
-                            scale: _scale,
-                            alignment: Alignment.bottomRight,
-                            child: AchievementToastCard(event: _current!, isMobile: isMobile),
+          BlocSelector<AchievementToastQueueBloc, AchievementToastQueueState, AchievementToastEvent?>(
+            selector: (state) => state.current,
+            builder: (context, current) {
+              if (current == null) return const SizedBox.shrink();
+              return Positioned(
+                right: 0,
+                bottom: 0,
+                child: SafeArea(
+                  child: BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
+                    selector: (state) => state.appVersion,
+                    builder: (context, appVersion) {
+                      final isMobile = appVersion == AppVersionEnum.mobile;
+                      final padding = EdgeInsets.fromLTRB(
+                        isMobile ? 10 : 20,
+                        0,
+                        isMobile ? 10 : 20,
+                        isMobile ? 10 : 20,
+                      );
+                      return Padding(
+                        padding: padding,
+                        child: SlideTransition(
+                          position: _slide,
+                          child: FadeTransition(
+                            opacity: _fade,
+                            child: ScaleTransition(
+                              scale: _scale,
+                              alignment: Alignment.bottomRight,
+                              child: AchievementToastCard(event: current, isMobile: isMobile),
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
+          ),
         ],
       ),
     );

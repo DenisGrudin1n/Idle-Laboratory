@@ -1,0 +1,42 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:idle_laboratory/core/bloc/safe_bloc.dart';
+import 'package:idle_laboratory/features/home/domain/models/achievement_toast_event.dart';
+import 'package:injectable/injectable.dart';
+
+part 'achievement_toast_queue_event.dart';
+part 'achievement_toast_queue_state.dart';
+part 'achievement_toast_queue_bloc.freezed.dart';
+
+/// Queues Steam-style toasts for [AchievementToastHost] (one visible at a time).
+@injectable
+class AchievementToastQueueBloc
+    extends SafeBloc<AchievementToastQueueEvent, AchievementToastQueueState> {
+  AchievementToastQueueBloc() : super(const AchievementToastQueueState()) {
+    on<_Enqueue>(_onEnqueue);
+    on<_PresentationFinished>(_onPresentationFinished);
+  }
+
+  void _onEnqueue(_Enqueue event, Emitter<AchievementToastQueueState> emit) {
+    if (state.current == null && !state.isPresenting) {
+      emit(state.copyWith(current: event.toast, isPresenting: true));
+      return;
+    }
+    emit(state.copyWith(pending: [...state.pending, event.toast]));
+  }
+
+  void _onPresentationFinished(_PresentationFinished event, Emitter<AchievementToastQueueState> emit) {
+    if (state.pending.isEmpty) {
+      emit(const AchievementToastQueueState());
+      return;
+    }
+    final next = state.pending.first;
+    emit(
+      state.copyWith(
+        current: next,
+        pending: state.pending.sublist(1),
+        isPresenting: true,
+      ),
+    );
+  }
+}

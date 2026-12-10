@@ -409,6 +409,30 @@ abstract class AppLocalizations {
   /// **'Achievements'**
   String get achievements;
 
+  /// No description provided for @support.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get support;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support the Lab'**
+  String get supportTitle;
+
+  /// No description provided for @supportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle Laboratory is free and local-first — no ads, no account wall. If the grind clicked for you, a one-time tip on Ko-fi helps fund more cells, lore, and polish. Totally optional; thank you either way.'**
+  String get supportBody;
+
+  /// No description provided for @supportTipCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip on Ko-fi'**
+  String get supportTipCta;
+
   /// No description provided for @energyCells.
   ///
   /// In en, this message translates to:

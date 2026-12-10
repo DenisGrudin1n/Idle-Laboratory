@@ -10,6 +10,9 @@ class AppColor extends ThemeExtension<AppColor> {
     required this.drawerBackground,
     required this.titleText,
     required this.green,
+    required this.supportNavIcon,
+    required this.koFiButtonBackground,
+    required this.koFiButtonForeground,
     required this.sectionBorder,
     required this.sectionGradient,
     required this.cellBodyGradient,
@@ -108,6 +111,16 @@ class AppColor extends ThemeExtension<AppColor> {
   final Color drawerBackground;
   final Color titleText;
   final Color green;
+
+  /// Filled Support-tab heart + small heart on the tip cup.
+  final Color supportNavIcon;
+
+  /// Tip CTA background (warm beige).
+  final Color koFiButtonBackground;
+
+  /// Tip CTA label + cup stroke on [koFiButtonBackground] (app charcoal).
+  final Color koFiButtonForeground;
+
   final Color sectionBorder;
   final LinearGradient sectionGradient;
   final LinearGradient cellBodyGradient;
@@ -207,6 +220,9 @@ class AppColor extends ThemeExtension<AppColor> {
     Color? drawerBackground,
     Color? titleText,
     Color? green,
+    Color? supportNavIcon,
+    Color? koFiButtonBackground,
+    Color? koFiButtonForeground,
     Color? sectionBorder,
     LinearGradient? sectionGradient,
     LinearGradient? cellBodyGradient,
@@ -304,6 +320,9 @@ class AppColor extends ThemeExtension<AppColor> {
     drawerBackground: drawerBackground ?? this.drawerBackground,
     titleText: titleText ?? this.titleText,
     green: green ?? this.green,
+    supportNavIcon: supportNavIcon ?? this.supportNavIcon,
+    koFiButtonBackground: koFiButtonBackground ?? this.koFiButtonBackground,
+    koFiButtonForeground: koFiButtonForeground ?? this.koFiButtonForeground,
     sectionBorder: sectionBorder ?? this.sectionBorder,
     sectionGradient: sectionGradient ?? this.sectionGradient,
     cellBodyGradient: cellBodyGradient ?? this.cellBodyGradient,
@@ -406,6 +425,9 @@ class AppColor extends ThemeExtension<AppColor> {
       drawerBackground: Color.lerp(drawerBackground, other.drawerBackground, t)!,
       titleText: Color.lerp(titleText, other.titleText, t)!,
       green: Color.lerp(green, other.green, t)!,
+      supportNavIcon: Color.lerp(supportNavIcon, other.supportNavIcon, t)!,
+      koFiButtonBackground: Color.lerp(koFiButtonBackground, other.koFiButtonBackground, t)!,
+      koFiButtonForeground: Color.lerp(koFiButtonForeground, other.koFiButtonForeground, t)!,
       sectionBorder: Color.lerp(sectionBorder, other.sectionBorder, t)!,
       sectionGradient: LinearGradient.lerp(sectionGradient, other.sectionGradient, t)!,
       cellBodyGradient: LinearGradient.lerp(cellBodyGradient, other.cellBodyGradient, t)!,
@@ -509,6 +531,16 @@ class DefaultColor {
   static const drawerBackground = Color(0xFF3D4153);
   static const titleText = Color(0xFFE8E9EE);
   static const green = Color(0xFF9DBF99);
+
+  /// Support nav heart + small heart on the tip cup (soft red).
+  static const supportNavIcon = Color(0xFFE85A5A);
+
+  /// Tip CTA fill — warm beige (darker eggshell / Ko-fi page tone).
+  static const koFiButtonBackground = Color(0xFFEBE3D9);
+
+  /// Tip CTA label (+ cup stroke) — app drawer charcoal on cream.
+  static const koFiButtonForeground = drawerBackground;
+
   static const sectionBorder = Color(0xFF3A3F50);
 
   static const sectionGradient = LinearGradient(

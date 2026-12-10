@@ -15,6 +15,7 @@ import 'package:idle_laboratory/features/home/presentation/widgets/main_navigati
 import 'package:idle_laboratory/features/home/presentation/widgets/settings_toggle.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/statistics/statistics_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/story/story_lore_flow.dart';
+import 'package:idle_laboratory/features/home/presentation/widgets/support/support_content.dart';
 
 class CellsScreen extends StatefulWidget {
   const CellsScreen({super.key});
@@ -56,6 +57,7 @@ class _CellsScreenState extends State<CellsScreen> {
     MainNavigationTab.settings => const SettingsToggle(),
     MainNavigationTab.statistics => const StatisticsContent(),
     MainNavigationTab.achievements => const AchievementsContent(),
+    MainNavigationTab.support => const SupportContent(),
   };
 
   void _maybeShowTabTutorial({
