@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:idle_laboratory/core/enums/story_beat_id.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_controller.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/story/ending_apocalypse_overlay.dart';
@@ -29,6 +30,7 @@ Future<void> playPrologueThenTutorial(BuildContext context) async {
   await tutorialDone.future;
   if (!context.mounted) return;
   context.read<StoryLoreBloc>().add(const StoryLoreEvent.onboardingCompleted());
+  context.read<AchievementsBloc>().add(const AchievementsEvent.tutorialCompleted());
 }
 
 /// Shows a single mid-game lore beat modal.

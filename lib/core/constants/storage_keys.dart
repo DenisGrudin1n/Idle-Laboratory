@@ -25,4 +25,5 @@ class StorageKeys {
   static const tutorialResearchSeen = 'tutorial_research_seen';
 
   static const statisticsState = 'statistics_state';
+  static const achievementsState = 'achievements_state';
 }

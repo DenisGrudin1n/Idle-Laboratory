@@ -1069,6 +1069,12 @@ abstract class AppLocalizations {
   /// **'Debug: Craft Bloodstone'**
   String get debugCraftBloodstone;
 
+  /// No description provided for @debugTriggerTestAchievement.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug: Trigger Test Achievement'**
+  String get debugTriggerTestAchievement;
+
   /// No description provided for @debugStoryBeatDarkMatterUnlock.
   ///
   /// In en, this message translates to:
@@ -2496,6 +2502,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open the Bloodstone detail dialog in three different sessions before crafting it.'**
   String get achievementApexObsessionDesc;
+
+  /// No description provided for @achievementToastUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievement Unlocked'**
+  String get achievementToastUnlocked;
+
+  /// No description provided for @achievementToastProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievement Progress'**
+  String get achievementToastProgress;
+
+  /// No description provided for @achievementDebugToastProbeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'[DEBUG] Toast Probe'**
+  String get achievementDebugToastProbeTitle;
+
+  /// No description provided for @achievementDebugToastProbeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug-only progressive achievement for testing unlock toasts. Not in release builds.'**
+  String get achievementDebugToastProbeDesc;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

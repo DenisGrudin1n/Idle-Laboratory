@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:idle_laboratory/core/extensions/achievement_l10n_ext.dart';
+import 'package:idle_laboratory/core/extensions/achievement_panel_colors_ext.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
 import 'package:intl/intl.dart';
 
 class AchievementTile extends StatelessWidget {
-  const AchievementTile({
-    required this.item,
-    required this.isMobile,
-    super.key,
-  });
+  const AchievementTile({required this.item, required this.isMobile, super.key});
 
   final AchievementListItem item;
   final bool isMobile;
@@ -29,9 +26,7 @@ class AchievementTile extends StatelessWidget {
     final percent = item.definition.estimatedGlobalUnlockPercent.toStringAsFixed(1);
     final unlockedLabel = item.unlockedAt == null
         ? null
-        : l10n.achievementUnlockedOn(
-            DateFormat('MMM d, y, h:mm a').format(item.unlockedAt!),
-          );
+        : l10n.achievementUnlockedOn(DateFormat('MMM d, y, h:mm a').format(item.unlockedAt!));
 
     return Opacity(
       opacity: opacity,
@@ -41,16 +36,13 @@ class AchievementTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
                   width: iconSize + 12,
                   height: iconSize + 12,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: unlocked
-                        ? color.primary.withValues(alpha: 0.18)
-                        : color.background.withValues(alpha: 0.55),
+                    color: unlocked ? color.primary.withValues(alpha: 0.18) : color.background.withValues(alpha: 0.55),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color: unlocked
@@ -96,31 +88,22 @@ class AchievementTile extends StatelessWidget {
             SizedBox(height: isMobile ? 8 : 10),
             Container(
               width: double.infinity,
-              padding: EdgeInsets.fromLTRB(
-                isMobile ? 12 : 14,
-                isMobile ? 8 : 9,
-                isMobile ? 12 : 14,
-                isMobile ? 8 : 9,
-              ),
+              padding: EdgeInsets.fromLTRB(isMobile ? 12 : 14, isMobile ? 8 : 9, isMobile ? 12 : 14, isMobile ? 8 : 9),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: unlocked ? 0.16 : 0.12),
-                    Colors.black.withValues(alpha: unlocked ? 0.26 : 0.2),
-                  ],
+                  colors: unlocked
+                      ? [color.unlockedMetaTop, color.unlockedMetaBottom]
+                      : [color.lockedMetaTop, color.lockedMetaBottom],
                 ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (unlockedLabel != null) ...[
-                    Text(
-                      unlockedLabel,
-                      style: context.styles.compactAccentValue.copyWith(fontSize: metaSize),
-                    ),
+                    Text(unlockedLabel, style: context.styles.compactAccentValue.copyWith(fontSize: metaSize)),
                     SizedBox(height: isMobile ? 2 : 3),
                   ],
                   Text(
@@ -135,11 +118,7 @@ class AchievementTile extends StatelessWidget {
             ),
             if (!unlocked && item.definition.isProgressive && item.clampedTierProgress > 0) ...[
               SizedBox(height: isMobile ? 8 : 10),
-              _ProgressRow(
-                current: item.clampedTierProgress,
-                target: item.definition.tierCount,
-                isMobile: isMobile,
-              ),
+              _ProgressRow(current: item.clampedTierProgress, target: item.definition.tierCount, isMobile: isMobile),
             ],
           ],
         ),
@@ -149,11 +128,7 @@ class AchievementTile extends StatelessWidget {
 }
 
 class _ProgressRow extends StatelessWidget {
-  const _ProgressRow({
-    required this.current,
-    required this.target,
-    required this.isMobile,
-  });
+  const _ProgressRow({required this.current, required this.target, required this.isMobile});
 
   final int current;
   final int target;

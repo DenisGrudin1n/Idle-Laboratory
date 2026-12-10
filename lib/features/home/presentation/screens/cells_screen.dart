@@ -5,6 +5,7 @@ import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/main_navigation_tab.dart';
 import 'package:idle_laboratory/core/extensions/tutorial_segment_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_controller.dart';
@@ -30,6 +31,9 @@ class _CellsScreenState extends State<CellsScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final tab = context.read<NavigationBloc>().state.mainTab;
+      context.read<AchievementsBloc>().add(AchievementsEvent.mainTabVisited(tab));
       _playPendingOnboarding();
     });
   }
@@ -118,12 +122,14 @@ class _CellsScreenState extends State<CellsScreen> {
               await playStoryEndingSequence(context);
               if (!context.mounted) return;
               context.read<StoryLoreBloc>().add(const StoryLoreEvent.endingSequenceCompleted());
+              context.read<AchievementsBloc>().add(const AchievementsEvent.endingSequenceCompleted());
             });
           },
         ),
         BlocListener<NavigationBloc, NavigationState>(
           listenWhen: (prev, curr) => prev.mainTab != curr.mainTab,
           listener: (context, state) {
+            context.read<AchievementsBloc>().add(AchievementsEvent.mainTabVisited(state.mainTab));
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!context.mounted) return;
               _maybeShowTabTutorial(context: context, state: state);

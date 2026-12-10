@@ -74,4 +74,7 @@ enum AchievementId {
   millionSparks,
   reactionEconomy,
   apexObsession,
+
+  /// Debug-only toast probe (excluded from release catalog).
+  debugToastProbe,
 }

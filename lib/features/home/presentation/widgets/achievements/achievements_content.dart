@@ -21,9 +21,23 @@ class AchievementsContent extends StatefulWidget {
 
 class _AchievementsContentState extends State<AchievementsContent> {
   final _scrollController = ScrollController();
+  AchievementsBloc? _achievementsBloc;
+  var _watching = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bloc = context.read<AchievementsBloc>();
+    if (_watching && identical(_achievementsBloc, bloc)) return;
+    _achievementsBloc?.add(const AchievementsEvent.setWatching(watching: false));
+    _achievementsBloc = bloc;
+    _watching = true;
+    bloc.add(const AchievementsEvent.setWatching(watching: true));
+  }
 
   @override
   void dispose() {
+    _achievementsBloc?.add(const AchievementsEvent.setWatching(watching: false));
     _scrollController.dispose();
     super.dispose();
   }
@@ -38,10 +52,12 @@ class _AchievementsContentState extends State<AchievementsContent> {
 
         return SectionCard(
           padding: EdgeInsets.all(padding),
-          child: BlocBuilder<AchievementsBloc, AchievementsState>(
-            builder: (context, state) {
+          child: BlocSelector<AchievementsBloc, AchievementsState, List<AchievementListItem>>(
+            selector: (state) => state.items,
+            builder: (context, rawItems) {
               final l10n = context.l10n;
-              final items = _sortedByRarityThenTitle(state.items, l10n);
+              final items = _sortedByRarityThenTitle(rawItems, l10n);
+              final unlockedCount = items.where((item) => item.isUnlocked).length;
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,7 +65,7 @@ class _AchievementsContentState extends State<AchievementsContent> {
                   Text(l10n.achievements, style: context.styles.sectionHeaderTitle),
                   SizedBox(height: isMobile ? 4 : 6),
                   Text(
-                    l10n.achievementsUnlockedCount(state.unlockedCount, state.totalCount),
+                    l10n.achievementsUnlockedCount(unlockedCount, items.length),
                     style: context.styles.bodyLabel.copyWith(
                       fontWeight: FontWeight.w400,
                       color: context.color.primaryText.withValues(alpha: 0.8),

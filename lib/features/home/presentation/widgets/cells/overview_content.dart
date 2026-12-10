@@ -11,6 +11,7 @@ import 'package:idle_laboratory/core/widgets/action_button.dart';
 import 'package:idle_laboratory/core/widgets/app_scrollbar.dart';
 import 'package:idle_laboratory/core/widgets/magician_sprite.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 
@@ -35,6 +36,7 @@ class _OverviewContentState extends State<OverviewContent> {
       ..add(const NavigationEvent.mainTabChanged(MainNavigationTab.cells))
       ..add(const NavigationEvent.cellsTabChanged(CellsTab.energyCells));
     context.read<StoryLoreBloc>().add(const StoryLoreEvent.replayOnboarding());
+    context.read<AchievementsBloc>().add(const AchievementsEvent.tutorialReplayed());
   }
 
   @override

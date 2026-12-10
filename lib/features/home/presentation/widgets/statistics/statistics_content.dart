@@ -12,6 +12,7 @@ import 'package:idle_laboratory/core/extensions/statistics_formatters_ext.dart';
 import 'package:idle_laboratory/core/utils/big_number.dart';
 import 'package:idle_laboratory/core/widgets/app_scrollbar.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/settings/settings_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/statistics/statistics_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/statistics/statistics_expandable_row.dart';
@@ -29,6 +30,22 @@ class _StatisticsContentState extends State<StatisticsContent> {
   final _scrollController = ScrollController();
   StatisticsBloc? _statisticsBloc;
   var _watching = false;
+  var _reportedScrollEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (_reportedScrollEnd || !_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.maxScrollExtent <= 0) return;
+    if (position.pixels < position.maxScrollExtent - 24) return;
+    _reportedScrollEnd = true;
+    context.read<AchievementsBloc>().add(const AchievementsEvent.statisticsScrolledToEnd());
+  }
 
   @override
   void reassemble() {
@@ -49,6 +66,7 @@ class _StatisticsContentState extends State<StatisticsContent> {
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
     _statisticsBloc?.add(const StatisticsEvent.setWatching(watching: false));
     _scrollController.dispose();
     super.dispose();

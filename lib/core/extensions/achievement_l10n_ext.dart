@@ -62,6 +62,7 @@ extension AchievementIdL10nExt on AchievementId {
     AchievementId.millionSparks => l10n.achievementMillionSparksTitle,
     AchievementId.reactionEconomy => l10n.achievementReactionEconomyTitle,
     AchievementId.apexObsession => l10n.achievementApexObsessionTitle,
+    AchievementId.debugToastProbe => l10n.achievementDebugToastProbeTitle,
   };
 
   String description(AppLocalizations l10n) => switch (this) {
@@ -124,5 +125,6 @@ extension AchievementIdL10nExt on AchievementId {
     AchievementId.millionSparks => l10n.achievementMillionSparksDesc,
     AchievementId.reactionEconomy => l10n.achievementReactionEconomyDesc,
     AchievementId.apexObsession => l10n.achievementApexObsessionDesc,
+    AchievementId.debugToastProbe => l10n.achievementDebugToastProbeDesc,
   };
 }

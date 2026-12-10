@@ -294,6 +294,7 @@
     "storyLoreDialogBarrierLabel": "Story lore",
     "endingRevealDialogBarrierLabel": "Ending reveal",
     "debugCraftBloodstone": "Debug: Craft Bloodstone",
+    "debugTriggerTestAchievement": "Debug: Trigger Test Achievement",
     "debugStoryBeatDarkMatterUnlock": "Debug: Lore — Dark Matter Unlock",
     "debugStoryBeatDarkMatterProductionMax": "Debug: Lore — Dark Matter Prod Max",
     "debugStoryBeatBloodDrop": "Debug: Lore — First Blood Drop",
@@ -566,5 +567,9 @@
     "achievementReactionEconomyTitle": "Reaction Economy",
     "achievementReactionEconomyDesc": "Spend a huge lifetime total of EU on crafting.",
     "achievementApexObsessionTitle": "Apex Obsession",
-    "achievementApexObsessionDesc": "Open the Bloodstone detail dialog in three different sessions before crafting it."
+    "achievementApexObsessionDesc": "Open the Bloodstone detail dialog in three different sessions before crafting it.",
+    "achievementToastUnlocked": "Achievement Unlocked",
+    "achievementToastProgress": "Achievement Progress",
+    "achievementDebugToastProbeTitle": "[DEBUG] Toast Probe",
+    "achievementDebugToastProbeDesc": "Debug-only progressive achievement for testing unlock toasts. Not in release builds."
 }

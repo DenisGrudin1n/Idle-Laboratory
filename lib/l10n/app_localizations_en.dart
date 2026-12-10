@@ -569,6 +569,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debugCraftBloodstone => 'Debug: Craft Bloodstone';
 
   @override
+  String get debugTriggerTestAchievement => 'Debug: Trigger Test Achievement';
+
+  @override
   String get debugStoryBeatDarkMatterUnlock => 'Debug: Lore — Dark Matter Unlock';
 
   @override
@@ -1301,4 +1304,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get achievementApexObsessionDesc =>
       'Open the Bloodstone detail dialog in three different sessions before crafting it.';
+
+  @override
+  String get achievementToastUnlocked => 'Achievement Unlocked';
+
+  @override
+  String get achievementToastProgress => 'Achievement Progress';
+
+  @override
+  String get achievementDebugToastProbeTitle => '[DEBUG] Toast Probe';
+
+  @override
+  String get achievementDebugToastProbeDesc =>
+      'Debug-only progressive achievement for testing unlock toasts. Not in release builds.';
 }

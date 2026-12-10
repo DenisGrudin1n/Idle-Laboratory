@@ -6,6 +6,7 @@ import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/magician_emotion.dart';
 import 'package:idle_laboratory/core/enums/story_beat_id.dart';
+import 'package:idle_laboratory/core/enums/tutorial_segment_id.dart';
 import 'package:idle_laboratory/core/theme/app_theme.dart';
 import 'package:idle_laboratory/core/widgets/magician_sprite.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
@@ -23,6 +24,7 @@ StoryLoreBloc _createStoryLoreBloc() {
   final storyLoreService = _MockStoryLoreService();
   when(() => storyLoreService.isBeatSeen(any())).thenReturn(false);
   when(storyLoreService.isEndingSeen).thenReturn(false);
+  when(() => storyLoreService.isTutorialSegmentSeen(any())).thenReturn(false);
   when(() => storyLoreService.milestoneBeats$).thenAnswer((_) => const Stream<StoryBeatId>.empty());
   when(() => storyLoreService.endingTrigger$).thenAnswer((_) => const Stream<void>.empty());
   return StoryLoreBloc(storyLoreService);
@@ -63,6 +65,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(StoryBeatId.darkMatterUnlocked);
+    registerFallbackValue(TutorialSegmentId.onboarding);
   });
 
   testWidgets('PrologueDialog shows kind magician and first page copy', (tester) async {

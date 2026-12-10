@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:idle_laboratory/core/enums/achievement_id.dart';
 
-/// Static achievement definitions. Thresholds are placeholders until balance pass.
+/// Static achievement definitions. Numeric unlock thresholds live in
+/// [AchievementThresholds] (balance placeholders until the Roadmap §4 pass).
 ///
 /// [estimatedGlobalUnlockPercent] is a curated rarity estimate (Steam-like display)
 /// until platform analytics / Game Center / Play Games can replace it.
@@ -13,6 +15,7 @@ class AchievementDefinition {
     required this.icon,
     required this.estimatedGlobalUnlockPercent,
     this.tierCount = 1,
+    this.isDebug = false,
   });
 
   final AchievementId id;
@@ -26,13 +29,16 @@ class AchievementDefinition {
   /// Progressive achievements use multiple tiers (Steam progress bar).
   final int tierCount;
 
+  /// When true, only included in [all] under `kDebugMode`.
+  final bool isDebug;
+
   bool get isProgressive => tierCount > 1;
 }
 
 abstract final class AchievementsCatalog {
   AchievementsCatalog._();
 
-  static const List<AchievementDefinition> all = [
+  static const List<AchievementDefinition> _release = [
     // Onboarding & habit
     AchievementDefinition(
       id: AchievementId.apprenticeFirstSpark,
@@ -354,6 +360,20 @@ abstract final class AchievementsCatalog {
       estimatedGlobalUnlockPercent: 11,
     ),
   ];
+
+  static const AchievementDefinition debugToastProbe = AchievementDefinition(
+    id: AchievementId.debugToastProbe,
+    icon: HugeIcons.strokeRoundedBug02,
+    estimatedGlobalUnlockPercent: 0.1,
+    tierCount: 3,
+    isDebug: true,
+  );
+
+  /// Release catalog, plus debug-only entries when running a debug build.
+  static List<AchievementDefinition> get all => [
+        ..._release,
+        if (kDebugMode) debugToastProbe,
+      ];
 
   static AchievementDefinition byId(AchievementId id) => all.firstWhere((e) => e.id == id);
 }

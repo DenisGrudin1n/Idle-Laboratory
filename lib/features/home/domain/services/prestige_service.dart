@@ -31,6 +31,9 @@ class PrestigeService {
   /// service directly (DI cycle). Registered by [CellsService] after construction.
   final List<Future<void> Function()> _runResetHandlers = [];
 
+  /// Optional hooks for observers that already depend on this service (DI cycle).
+  final List<void Function(BigNumber energyAtPrestige)> _prestigeHooks = [];
+
   Stream<PrestigeStateModel> get prestigeState$ => _prestigeStateSubject.stream;
 
   /// Fires after prestige or a full prestige reset; run-scoped services that
@@ -39,6 +42,8 @@ class PrestigeService {
   PrestigeStateModel get currentState => _prestigeStateSubject.value;
 
   void registerRunResetHandler(Future<void> Function() handler) => _runResetHandlers.add(handler);
+
+  void registerPrestigeHook(void Function(BigNumber energyAtPrestige) hook) => _prestigeHooks.add(hook);
 
   void _initializeState() => _loadState().then(_prestigeStateSubject.add).catchError((Object error, StackTrace stackTrace) {
         developer.log(
@@ -80,6 +85,9 @@ class PrestigeService {
       energyAtPrestige: currentEnergy,
       newTotalMultiplier: newState.totalMultiplier,
     );
+    for (final hook in _prestigeHooks) {
+      hook(currentEnergy);
+    }
     _prestigeStateSubject.add(newState);
     await _resetRun();
     await Future.wait([

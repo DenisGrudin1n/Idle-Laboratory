@@ -18,6 +18,7 @@ import 'package:idle_laboratory/features/home/presentation/blocs/statistics/stat
 import 'package:idle_laboratory/features/home/presentation/blocs/storage/badge/storage_badge_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/storage/storage_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
+import 'package:idle_laboratory/features/home/presentation/widgets/achievements/achievement_toast_host.dart';
 import 'package:idle_laboratory/l10n/app_localizations.dart';
 
 class AppWidget extends StatelessWidget {
@@ -64,6 +65,7 @@ class AppWidget extends StatelessWidget {
               ],
               supportedLocales: const [Locale('en')],
               debugShowCheckedModeBanner: false,
+              builder: (context, child) => AchievementToastHost(child: child ?? const SizedBox.shrink()),
             ),
           );
         },
