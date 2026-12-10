@@ -218,6 +218,7 @@ void main() {
 
     expect(service.current.entries['apprenticeFirstSpark']?.unlockedAtEpochMs, isNotNull);
     final before = Map<String, AchievementEntryModel>.of(service.current.entries);
+    clearInteractions(repository);
 
     service.notifyPrestige(energyAtPrestige: BigNumber(1, 6));
     await Future<void>.delayed(Duration.zero);
@@ -225,5 +226,7 @@ void main() {
     expect(service.current.entries['apprenticeFirstSpark']?.unlockedAtEpochMs, before['apprenticeFirstSpark']?.unlockedAtEpochMs);
     expect(service.current.tutorialCompleted, isTrue);
     expect(service.current.entries.length, greaterThanOrEqualTo(before.length));
+    // Immediate flush on prestige (not only debounced autosave).
+    verify(() => repository.saveProgress(any())).called(greaterThanOrEqualTo(1));
   });
 }

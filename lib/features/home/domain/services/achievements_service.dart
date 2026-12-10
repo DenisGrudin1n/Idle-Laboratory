@@ -442,6 +442,8 @@ class AchievementsService {
       _commit(current.copyWith(quickLoopTriggered: true));
     }
     _scheduleEvaluate(urgent: true);
+    // Immediate flush — same pattern as StatisticsService._recordPrestige.
+    fireAndForget(save(), label: PersistenceLabels.achievementsSave);
   }
 
   void noteBackgrounded() {

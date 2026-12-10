@@ -29,6 +29,7 @@ class PersistenceLabels {
   static const statisticsDispose = 'statistics dispose save';
 
   static const achievementsLoad = 'achievements load';
+  static const achievementsSave = 'achievements save';
   static const achievementsAutosave = 'achievements autosave';
   static const achievementsDispose = 'achievements dispose save';
 }
