@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/main_navigation_tab.dart';
+import 'package:idle_laboratory/core/helper/get_it_service_locator.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/support/support_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_controller.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/achievements/achievements_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/cells/cell_content.dart';
@@ -57,7 +59,10 @@ class _CellsScreenState extends State<CellsScreen> {
     MainNavigationTab.settings => const SettingsToggle(),
     MainNavigationTab.statistics => const StatisticsContent(),
     MainNavigationTab.achievements => const AchievementsContent(),
-    MainNavigationTab.support => const SupportContent(),
+    MainNavigationTab.support => BlocProvider(
+      create: (_) => getIt<SupportBloc>(),
+      child: const SupportContent(),
+    ),
   };
 
   void _maybeShowTabTutorial({

@@ -9,6 +9,10 @@ part 'achievement_toast_queue_state.dart';
 part 'achievement_toast_queue_bloc.freezed.dart';
 
 /// Queues Steam-style toasts for [AchievementToastHost] (one visible at a time).
+///
+/// App-scoped: provide **once** at [AppWidget] via `BlocProvider(create: getIt)`.
+/// Keep as `@injectable` factory (not `@lazySingleton`) so `BlocProvider` dispose
+/// does not leave a closed instance in getIt.
 @injectable
 class AchievementToastQueueBloc
     extends SafeBloc<AchievementToastQueueEvent, AchievementToastQueueState> {
@@ -19,7 +23,13 @@ class AchievementToastQueueBloc
 
   void _onEnqueue(_Enqueue event, Emitter<AchievementToastQueueState> emit) {
     if (state.current == null && !state.isPresenting) {
-      emit(state.copyWith(current: event.toast, isPresenting: true));
+      emit(
+        state.copyWith(
+          current: event.toast,
+          isPresenting: true,
+          presentationEpoch: state.presentationEpoch + 1,
+        ),
+      );
       return;
     }
     emit(state.copyWith(pending: [...state.pending, event.toast]));
@@ -27,7 +37,7 @@ class AchievementToastQueueBloc
 
   void _onPresentationFinished(_PresentationFinished event, Emitter<AchievementToastQueueState> emit) {
     if (state.pending.isEmpty) {
-      emit(const AchievementToastQueueState());
+      emit(AchievementToastQueueState(presentationEpoch: state.presentationEpoch));
       return;
     }
     final next = state.pending.first;
@@ -36,6 +46,7 @@ class AchievementToastQueueBloc
         current: next,
         pending: state.pending.sublist(1),
         isPresenting: true,
+        presentationEpoch: state.presentationEpoch + 1,
       ),
     );
   }

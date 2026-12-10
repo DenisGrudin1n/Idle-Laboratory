@@ -30,7 +30,6 @@ class _AchievementToastHostState extends State<AchievementToastHost> with Ticker
   late final Animation<Offset> _slide;
   late final Animation<double> _fade;
   late final Animation<double> _scale;
-  var _playing = false;
 
   @override
   void initState() {
@@ -45,26 +44,21 @@ class _AchievementToastHostState extends State<AchievementToastHost> with Ticker
     );
   }
 
-  Future<void> _playPresentation(BuildContext context) async {
-    if (_playing || !mounted) return;
-    _playing = true;
-
+  Future<void> _playPresentation(BuildContext context, {required int epoch}) async {
     _controller.duration = _slideIn;
     await _controller.forward(from: 0);
-    if (!mounted) return;
+    if (!context.mounted) return;
 
     await Future<void>.delayed(_hold);
-    if (!mounted) return;
+    if (!context.mounted) return;
 
     _controller.duration = _slideOut;
     await _controller.reverse();
-    if (!mounted) return;
-
-    _playing = false;
     if (!context.mounted) return;
-    context.read<AchievementToastQueueBloc>().add(
-          const AchievementToastQueueEvent.presentationFinished(),
-        );
+
+    final bloc = context.read<AchievementToastQueueBloc>();
+    if (bloc.state.presentationEpoch != epoch) return;
+    bloc.add(const AchievementToastQueueEvent.presentationFinished());
   }
 
   @override
@@ -90,9 +84,9 @@ class _AchievementToastHostState extends State<AchievementToastHost> with Ticker
         ),
         BlocListener<AchievementToastQueueBloc, AchievementToastQueueState>(
           listenWhen: (previous, current) =>
-              current.current != null && previous.current != current.current,
+              current.current != null && previous.presentationEpoch != current.presentationEpoch,
           listener: (context, state) {
-            unawaited(_playPresentation(context));
+            unawaited(_playPresentation(context, epoch: state.presentationEpoch));
           },
         ),
       ],

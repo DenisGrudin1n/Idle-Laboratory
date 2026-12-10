@@ -159,15 +159,15 @@ lib/features/home/
 └── presentation/
     ├── screens/cells_screen.dart
     ├── blocs/                 # Per-domain BLoCs (+ StorageBadgeBloc)
-    ├── widgets/               # cells / crafting / production / research / storage / statistics / story
+    ├── widgets/               # cells / crafting / production / research / storage / statistics / story / support / achievements
     └── controllers/           # Tutorial coach-mark flow
 ```
 
 **Main services:** `EnergyService`, `CellsService`, `PrestigeService`, `StatisticsService`, `StorageService`, `StoryLoreService`, `AppLifecycleService`.
 
-**Main BLoCs:** `AppLayoutBloc`, `NavigationBloc`, `EnergyBloc`, `CellsBloc`, `PrestigeBloc`, `CraftingBloc`, `StorageBloc`, `StatisticsBloc`, `StoryLoreBloc`, `SettingsBloc`, `AchievementsBloc`, `StorageBadgeBloc`.
+**Main BLoCs:** `AppLayoutBloc`, `NavigationBloc`, `EnergyBloc`, `CellsBloc`, `PrestigeBloc`, `CraftingBloc`, `StorageBloc`, `StatisticsBloc`, `StoryLoreBloc`, `SettingsBloc`, `AchievementsBloc`, `AchievementToastQueueBloc`, `StorageBadgeBloc`, `SupportBloc`.
 
-**In-app tabs** (`MainNavigationTab`): cells, crafting, settings, statistics, achievements, support.
+**In-app tabs** (`MainNavigationTab`): cells, crafting, settings, statistics, achievements, support (Feedback tab planned before Support — see Roadmap §8).
 
 ---
 

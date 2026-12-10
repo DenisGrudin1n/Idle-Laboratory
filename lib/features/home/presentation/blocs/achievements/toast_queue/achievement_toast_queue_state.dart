@@ -6,5 +6,6 @@ abstract class AchievementToastQueueState with _$AchievementToastQueueState {
     AchievementToastEvent? current,
     @Default(<AchievementToastEvent>[]) List<AchievementToastEvent> pending,
     @Default(false) bool isPresenting,
+    @Default(0) int presentationEpoch,
   }) = _AchievementToastQueueState;
 }

@@ -11,7 +11,6 @@ class StatisticsExpandableRow extends StatelessWidget {
     required this.value,
     required this.children,
     this.isMobile = true,
-    this.initiallyExpanded = false,
     super.key,
   });
 
@@ -19,13 +18,11 @@ class StatisticsExpandableRow extends StatelessWidget {
   final String value;
   final List<StatisticsRow> children;
   final bool isMobile;
-  final bool initiallyExpanded;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<StatisticsExpandBloc>()
-        ..add(StatisticsExpandEvent.seed(expanded: initiallyExpanded)),
+      create: (_) => getIt<StatisticsExpandBloc>(),
       child: _StatisticsExpandableRowBody(
         label: label,
         value: value,

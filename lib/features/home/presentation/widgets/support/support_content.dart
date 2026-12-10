@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -9,12 +7,11 @@ import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/core/widgets/app_scrollbar.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
-import 'package:idle_laboratory/features/home/presentation/support/support_link_launcher.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/support/support_bloc.dart';
 
+/// Tip-jar tab body. Expects [SupportBloc] above (see [CellsScreen]).
 class SupportContent extends StatefulWidget {
-  const SupportContent({this.launcher = const SupportLinkLauncher(), super.key});
-
-  final SupportLinkLauncher launcher;
+  const SupportContent({super.key});
 
   @override
   State<SupportContent> createState() => _SupportContentState();
@@ -27,10 +24,6 @@ class _SupportContentState extends State<SupportContent> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
-  }
-
-  void _onTip() {
-    unawaited(widget.launcher.openKoFi());
   }
 
   @override
@@ -62,7 +55,17 @@ class _SupportContentState extends State<SupportContent> {
                     SizedBox(height: isMobile ? 14 : 18),
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: _KoFiTipButton(label: l10n.supportTipCta, isMobile: isMobile, onTap: _onTip),
+                      child: BlocSelector<SupportBloc, SupportState, bool>(
+                        selector: (state) => state.isOpening,
+                        builder: (context, isOpening) {
+                          return _KoFiTipButton(
+                            label: l10n.supportTipCta,
+                            isMobile: isMobile,
+                            enabled: !isOpening,
+                            onTap: () => context.read<SupportBloc>().add(const SupportEvent.openKoFi()),
+                          );
+                        },
+                      ),
                     ),
                   ],
                 ),
@@ -77,11 +80,17 @@ class _SupportContentState extends State<SupportContent> {
 
 /// Cream tip CTA with a Ko-fi-style cup (charcoal stroke + small red heart).
 class _KoFiTipButton extends StatelessWidget {
-  const _KoFiTipButton({required this.label, required this.isMobile, required this.onTap});
+  const _KoFiTipButton({
+    required this.label,
+    required this.isMobile,
+    required this.onTap,
+    this.enabled = true,
+  });
 
   final String label;
   final bool isMobile;
   final VoidCallback onTap;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +102,7 @@ class _KoFiTipButton extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onTap,
+        onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(radius),
         child: Ink(
           decoration: BoxDecoration(
@@ -118,7 +127,6 @@ class _KoFiTipButton extends StatelessWidget {
                         color: color.koFiButtonForeground,
                         strokeWidth: 1.85,
                       ),
-                      // Ko-fi accent: small heart inside the cup, not a fully red glyph.
                       Positioned(
                         top: cupSize * 0.34,
                         child: Icon(Icons.favorite, size: cupSize * 0.32, color: color.supportNavIcon),

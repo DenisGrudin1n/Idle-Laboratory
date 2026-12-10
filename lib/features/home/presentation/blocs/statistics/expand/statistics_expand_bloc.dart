@@ -10,7 +10,6 @@ part 'statistics_expand_bloc.freezed.dart';
 @injectable
 class StatisticsExpandBloc extends SafeBloc<StatisticsExpandEvent, StatisticsExpandState> {
   StatisticsExpandBloc() : super(const StatisticsExpandState()) {
-    on<_Seed>((event, emit) => emit(StatisticsExpandState(expanded: event.expanded)));
     on<_Toggle>((event, emit) => emit(state.copyWith(expanded: !state.expanded)));
   }
 }
