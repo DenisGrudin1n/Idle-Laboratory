@@ -152,22 +152,27 @@ Single feature module today (the whole game UI). Feature folders are **not** a p
 lib/features/home/
 ├── data/
 │   ├── data_sources/local_storage_data_source.dart
-│   └── repositories/          # interfaces + *_impl.dart
+│   ├── repositories/          # persistence interfaces + *_impl.dart
+│   └── feedback/              # outbound HTTPS adapters (Formspree / Litterbox / device info)
 ├── domain/
 │   ├── models/                # Freezed (+ .g.dart when persisted)
-│   └── services/              # Energy, Cells, Prestige, Statistics, Storage, Story, Lifecycle
+│   ├── ports/                 # outbound ports (Feedback*Port) — implemented under data/feedback/
+│   ├── exceptions/            # transport exceptions for those ports
+│   └── services/              # Energy, Cells, Prestige, Statistics, Storage, Story, Lifecycle, Feedback
 └── presentation/
     ├── screens/cells_screen.dart
-    ├── blocs/                 # Per-domain BLoCs (+ StorageBadgeBloc)
-    ├── widgets/               # cells / crafting / production / research / storage / statistics / story / support / achievements
+    ├── blocs/                 # Per-domain BLoCs (+ StorageBadgeBloc, Feedback*)
+    ├── widgets/               # cells / crafting / … / feedback / support / achievements
     └── controllers/           # Tutorial coach-mark flow
 ```
 
-**Main services:** `EnergyService`, `CellsService`, `PrestigeService`, `StatisticsService`, `StorageService`, `StoryLoreService`, `AppLifecycleService`.
+**Main services:** `EnergyService`, `CellsService`, `PrestigeService`, `StatisticsService`, `StorageService`, `StoryLoreService`, `AppLifecycleService`, `FeedbackService`.
 
-**Main BLoCs:** `AppLayoutBloc`, `NavigationBloc`, `EnergyBloc`, `CellsBloc`, `PrestigeBloc`, `CraftingBloc`, `StorageBloc`, `StatisticsBloc`, `StoryLoreBloc`, `SettingsBloc`, `AchievementsBloc`, `AchievementToastQueueBloc`, `StorageBadgeBloc`, `SupportBloc`.
+**Main BLoCs:** `AppLayoutBloc`, `NavigationBloc`, `EnergyBloc`, `CellsBloc`, `PrestigeBloc`, `CraftingBloc`, `StorageBloc`, `StatisticsBloc`, `StoryLoreBloc`, `SettingsBloc`, `AchievementsBloc`, `AchievementToastQueueBloc`, `FeedbackToastBloc`, `StorageBadgeBloc`, `FeedbackBloc`, `SupportBloc`.
 
-**In-app tabs** (`MainNavigationTab`): cells, crafting, settings, statistics, achievements, support. Planned: **Feedback** main tab immediately before Support (see Roadmap §8 Closed beta in-app feedback).
+**In-app tabs** (`MainNavigationTab`): cells, crafting, settings, statistics, achievements, **feedback**, support.
+
+**Beta feedback delivery:** set `--dart-define=FEEDBACK_FORM_URL=https://formspree.io/f/<id>` (or Make/n8n webhook). Enable Formspree’s Telegram Workflow for chat delivery — never ship bot tokens in the client. Free Formspree rejects binary uploads, so screenshots are uploaded to a temporary host first (default Litterbox; override with `FEEDBACK_SCREENSHOT_UPLOAD_URL`) and their HTTPS URLs are posted as form fields. Screenshot host policy rejects abort the send without queuing; transient upload/network failures queue for Retry (same as form POST). Layering: `FeedbackService` → `domain/ports` → `data/feedback` impls (incl. gallery pick) — do not invent a third tree.
 
 ---
 
@@ -255,6 +260,7 @@ Reusable chrome lives in `lib/core/widgets/`. Prefer these over one-off duplicat
 | `InfoRow` | Label / value rows (statistics, info panels) |
 | `ActionButton` | Primary actions |
 | `AmountTextField` | Quantity input (crafting) |
+| `AppTextField` | Themed form text field (label / hint / error / counter) |
 | `ProgressBarWidget` | Timed reactions |
 | `AppDialog` | Modal dialogs |
 | `MagicianSprite` | Story / tutorial character |

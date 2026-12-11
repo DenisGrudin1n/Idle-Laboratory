@@ -25,4 +25,4 @@ Fixed catalogs (`CellId`, `ResearchMaterialId`, research tree) may render fully 
 - Status / failure text directly above the submit button.
 - Validation errors hidden until submit (or explicit invalid).
 - All strings via `context.l10n`.
-- Prefer shared field widgets (`AmountTextField` today; add themed text fields as needed rather than one-offs).
+- Prefer shared field widgets (`AppTextField` for general forms; `AmountTextField` for compact numeric inputs).

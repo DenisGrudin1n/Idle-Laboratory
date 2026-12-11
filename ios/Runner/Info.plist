@@ -47,6 +47,8 @@
 			</array>
 		</dict>
 	</dict>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Idle Laboratory needs photo access so beta testers can attach screenshots to feedback.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>https</string>

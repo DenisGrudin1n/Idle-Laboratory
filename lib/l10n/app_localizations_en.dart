@@ -228,6 +228,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportOpenFailed => 'Couldn’t open Ko-fi. Check your connection and try again.';
 
   @override
+  String get feedback => 'Feedback';
+
+  @override
+  String get feedbackTitle => 'Send beta feedback';
+
+  @override
+  String get feedbackBody =>
+      'Found a bug, awkward UX, or balance oddity? Send a note (and optional screenshots). It goes to the developer — no account required.';
+
+  @override
+  String get feedbackPrivacyNote =>
+      'We attach app version, platform, OS, and device model. Name, email, and screenshots are optional. Screenshots are uploaded to a temporary public host so we can review them; your save is not uploaded.';
+
+  @override
+  String get feedbackCategoryLabel => 'Category';
+
+  @override
+  String get feedbackCategoryBug => 'Bug';
+
+  @override
+  String get feedbackCategoryBalance => 'Balance';
+
+  @override
+  String get feedbackCategoryUx => 'UX';
+
+  @override
+  String get feedbackCategoryOther => 'Other';
+
+  @override
+  String get feedbackNameLabel => 'Name (optional)';
+
+  @override
+  String get feedbackNameHint => 'How should we call you?';
+
+  @override
+  String get feedbackEmailLabel => 'Email (optional)';
+
+  @override
+  String get feedbackEmailHint => 'Only if you want a reply';
+
+  @override
+  String get feedbackMessageLabel => 'Message';
+
+  @override
+  String get feedbackMessageHint => 'What happened? Steps to reproduce help a lot.';
+
+  @override
+  String get feedbackNameTooLong => 'Name is too long.';
+
+  @override
+  String get feedbackEmailInvalid => 'Enter a valid email, or leave it blank.';
+
+  @override
+  String get feedbackAttachmentsLabel => 'Screenshots (optional, up to 3)';
+
+  @override
+  String get feedbackAddImage => 'Add image';
+
+  @override
+  String get feedbackSend => 'Send feedback';
+
+  @override
+  String get feedbackSending => 'Sending…';
+
+  @override
+  String get feedbackSendSuccess => 'Thanks — feedback sent.';
+
+  @override
+  String get feedbackSendFailed => 'Couldn’t send feedback. Check your connection and try again.';
+
+  @override
+  String get feedbackSendFailedQueued =>
+      'Couldn’t send right now. Your message is queued — tap Retry when you’re online.';
+
+  @override
+  String get feedbackRetryQueued => 'Retry queued send';
+
+  @override
+  String get feedbackNotConfigured => 'Feedback endpoint isn’t configured for this build (FEEDBACK_FORM_URL).';
+
+  @override
+  String get feedbackMessageTooShort => 'Please write a bit more detail (at least a short sentence).';
+
+  @override
+  String get feedbackMessageTooLong => 'Message is too long — try shortening it.';
+
+  @override
+  String get feedbackTooManyAttachments => 'You can attach up to 3 images.';
+
+  @override
+  String get feedbackAttachmentTooLarge => 'That image is too large (max 2 MB each).';
+
+  @override
+  String get feedbackAttachmentUploadFailed =>
+      'Couldn’t upload screenshots, so nothing was sent. Check your connection and try again.';
+
+  @override
+  String get feedbackCooldown => 'Please wait a moment before sending again.';
+
+  @override
   String get energyCells => 'Energy Cells';
 
   @override
@@ -586,6 +686,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debugTriggerTestAchievement => 'Debug: Trigger Test Achievement';
+
+  @override
+  String get debugTriggerFeedbackToast => 'Debug: Trigger Feedback Toast';
 
   @override
   String get debugStoryBeatDarkMatterUnlock => 'Debug: Lore — Dark Matter Unlock';
