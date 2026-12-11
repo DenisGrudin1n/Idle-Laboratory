@@ -7,6 +7,7 @@ import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/theme/app_theme.dart';
 import 'package:idle_laboratory/features/home/domain/ports/feedback_device_info_port.dart';
 import 'package:idle_laboratory/features/home/domain/ports/feedback_endpoint_port.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_image_pick_port.dart';
 import 'package:idle_laboratory/features/home/domain/ports/feedback_screenshot_upload_port.dart';
 import 'package:idle_laboratory/features/home/domain/ports/feedback_submit_port.dart';
 import 'package:idle_laboratory/features/home/domain/services/feedback_service.dart';
@@ -23,6 +24,12 @@ class _MockSubmitPort extends Mock implements FeedbackSubmitPort {}
 class _MockDeviceInfo extends Mock implements FeedbackDeviceInfoPort {}
 
 class _MockUploader extends Mock implements FeedbackScreenshotUploadPort {}
+
+class _FakeImagePickPort extends Fake implements FeedbackImagePickPort {
+  @override
+  Future<FeedbackImagePickResult> pickFromGallery() async =>
+      const FeedbackImagePickCancelled();
+}
 
 class _FakeEndpointPort extends Fake implements FeedbackEndpointPort {
   @override
@@ -42,10 +49,12 @@ void main() {
   late _MockAppLayoutBloc layoutBloc;
   late FeedbackBloc feedbackBloc;
   late FeedbackToastBloc toastBloc;
+  late FeedbackImagePickPort imagePicker;
 
   setUp(() {
     layoutBloc = _MockAppLayoutBloc();
     toastBloc = FeedbackToastBloc();
+    imagePicker = _FakeImagePickPort();
     feedbackBloc = FeedbackBloc(
       FeedbackService(
         _MockSubmitPort(),
@@ -63,30 +72,32 @@ void main() {
     await toastBloc.close();
   });
 
-  testWidgets('FeedbackContent renders form chrome', (tester) async {
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(size: Size(390, 844)),
-        child: MultiBlocProvider(
-          providers: [
-            BlocProvider<AppLayoutBloc>.value(value: layoutBloc),
-            BlocProvider.value(value: feedbackBloc),
-            BlocProvider.value(value: toastBloc),
+  Widget wrap(Widget child) {
+    return MediaQuery(
+      data: const MediaQueryData(size: Size(390, 844)),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<AppLayoutBloc>.value(value: layoutBloc),
+          BlocProvider.value(value: feedbackBloc),
+          BlocProvider.value(value: toastBloc),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.defaultTheme,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
           ],
-          child: MaterialApp(
-            theme: AppTheme.defaultTheme,
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: const [Locale('en')],
-            home: const Scaffold(body: FeedbackContent()),
-          ),
+          supportedLocales: const [Locale('en')],
+          home: Scaffold(body: child),
         ),
       ),
     );
+  }
+
+  testWidgets('FeedbackContent renders form chrome', (tester) async {
+    await tester.pumpWidget(wrap(FeedbackContent(imagePicker: imagePicker)));
     await tester.pump();
 
     expect(find.text('Send beta feedback'), findsOneWidget);
@@ -115,7 +126,7 @@ void main() {
               GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: const [Locale('en')],
-            home: const Scaffold(body: FeedbackContent()),
+            home: Scaffold(body: FeedbackContent(imagePicker: imagePicker)),
           ),
         ),
       ),

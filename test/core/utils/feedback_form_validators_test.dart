@@ -4,15 +4,11 @@ import 'package:idle_laboratory/core/enums/feedback_validation_error.dart';
 import 'package:idle_laboratory/core/utils/feedback_form_validators.dart';
 
 void main() {
-  test('canEnableSubmit requires non-empty message', () {
-    expect(
-      FeedbackFormValidators.canEnableSubmit(message: '  ', name: '', email: ''),
-      isFalse,
-    );
-    expect(
-      FeedbackFormValidators.canEnableSubmit(message: 'ok', name: '', email: ''),
-      isTrue,
-    );
+  test('canEnableSubmit requires non-empty message only', () {
+    expect(FeedbackFormValidators.canEnableSubmit(message: '  '), isFalse);
+    expect(FeedbackFormValidators.canEnableSubmit(message: 'ok'), isTrue);
+    // Invalid optional email must not block the soft gate — errors show on submit.
+    expect(FeedbackFormValidators.canEnableSubmit(message: 'adsadasd'), isTrue);
   });
 
   test('fieldErrors rejects short message and bad email together', () {

@@ -5,21 +5,10 @@ import 'package:idle_laboratory/core/enums/feedback_validation_error.dart';
 abstract final class FeedbackFormValidators {
   FeedbackFormValidators._();
 
-  /// Soft gate for the Send button (required message present; optional fields sane).
-  static bool canEnableSubmit({
-    required String message,
-    required String name,
-    required String email,
-  }) {
-    if (message.trim().isEmpty) return false;
-    if (name.trim().length > FeedbackLimits.maxNameLength) return false;
-    final trimmedEmail = email.trim();
-    if (trimmedEmail.isNotEmpty &&
-        (trimmedEmail.length > FeedbackLimits.maxEmailLength ||
-            !FeedbackLimits.emailPattern.hasMatch(trimmedEmail))) {
-      return false;
-    }
-    return true;
+  /// Soft gate for the Send button — required message present only.
+  /// Optional field format/length errors surface on submit via [fieldErrors].
+  static bool canEnableSubmit({required String message}) {
+    return message.trim().isNotEmpty;
   }
 
   /// Full field validation (message length, optional name/email, attachment sizes).

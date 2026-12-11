@@ -18,13 +18,9 @@ abstract class FeedbackState with _$FeedbackState {
 
   const FeedbackState._();
 
-  /// Enables Send when required fields are filled. Length / format rules still run on submit.
+  /// Enables Send when the required message is non-empty. Full rules run on submit.
   bool get canSubmit {
     if (isSubmitting) return false;
-    return FeedbackFormValidators.canEnableSubmit(
-      message: message,
-      name: name,
-      email: email,
-    );
+    return FeedbackFormValidators.canEnableSubmit(message: message);
   }
 }

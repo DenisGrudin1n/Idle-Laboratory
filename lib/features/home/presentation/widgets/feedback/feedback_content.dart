@@ -11,7 +11,6 @@ import 'package:idle_laboratory/core/enums/feedback_validation_error.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/extensions/feedback_category_ext.dart';
 import 'package:idle_laboratory/core/extensions/feedback_validation_error_ext.dart';
-import 'package:idle_laboratory/core/helper/get_it_service_locator.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/core/widgets/action_button.dart';
 import 'package:idle_laboratory/core/widgets/app_scrollbar.dart';
@@ -25,10 +24,10 @@ import 'package:idle_laboratory/l10n/app_localizations.dart';
 
 /// Beta feedback form. Expects [FeedbackBloc] above (see [CellsScreen]).
 class FeedbackContent extends StatefulWidget {
-  const FeedbackContent({this.imagePicker, super.key});
+  const FeedbackContent({required this.imagePicker, super.key});
 
-  /// Injectable for tests; defaults to [getIt] [FeedbackImagePickPort].
-  final FeedbackImagePickPort? imagePicker;
+  /// Provided at composition root ([CellsScreen]); tests pass a fake.
+  final FeedbackImagePickPort imagePicker;
 
   @override
   State<FeedbackContent> createState() => _FeedbackContentState();
@@ -39,9 +38,6 @@ class _FeedbackContentState extends State<FeedbackContent> {
   final _messageController = TextEditingController();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-
-  FeedbackImagePickPort get _imagePicker =>
-      widget.imagePicker ?? getIt<FeedbackImagePickPort>();
 
   @override
   void dispose() {
@@ -69,7 +65,7 @@ class _FeedbackContentState extends State<FeedbackContent> {
     if (bloc.state.isSubmitting) return;
 
     try {
-      final result = await _imagePicker.pickFromGallery();
+      final result = await widget.imagePicker.pickFromGallery();
       if (!context.mounted) return;
 
       switch (result) {

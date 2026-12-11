@@ -5,6 +5,7 @@ import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/main_navigation_tab.dart';
 import 'package:idle_laboratory/core/helper/get_it_service_locator.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_image_pick_port.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/feedback/feedback_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
@@ -63,18 +64,12 @@ class _CellsScreenState extends State<CellsScreen> {
     MainNavigationTab.achievements => const AchievementsContent(),
     MainNavigationTab.feedback => BlocProvider(
       create: (_) => getIt<FeedbackBloc>(),
-      child: const FeedbackContent(),
+      child: FeedbackContent(imagePicker: getIt<FeedbackImagePickPort>()),
     ),
-    MainNavigationTab.support => BlocProvider(
-      create: (_) => getIt<SupportBloc>(),
-      child: const SupportContent(),
-    ),
+    MainNavigationTab.support => BlocProvider(create: (_) => getIt<SupportBloc>(), child: const SupportContent()),
   };
 
-  void _maybeShowTabTutorial({
-    required BuildContext context,
-    required NavigationState state,
-  }) {
+  void _maybeShowTabTutorial({required BuildContext context, required NavigationState state}) {
     if (state.mainTab == MainNavigationTab.cells) {
       TutorialController.maybeShowTabTutorial(context, cellsTab: state.cellsTab);
     } else if (state.mainTab == MainNavigationTab.crafting) {

@@ -132,8 +132,8 @@ Goal: friends on Android/iOS can send comments (+ optional screenshots) without 
 - [x] **Main tab**: dedicated **Feedback** tab in main navigation, placed **immediately before Support**.
 - [x] **UI**: form on that tab — free-text comment; category (bug / balance / UX / other); attach 1–3 gallery images; Send + success/failure + retry queued.
 - [x] **Auto-attach**: app version, build, platform, OS, device model (via `package_info_plus` / `device_info_plus`). Save file is **not** uploaded.
-- [x] **Delivery**: multipart POST to `FEEDBACK_FORM_URL` (`--dart-define`). Recommended: **Formspree** form + **Telegram Workflow** (bot token stays in Formspree, not the app). Alternatives: Forminit/Getform or a Make/n8n webhook → Telegram. Free Formspree rejects binary files — screenshots upload to a temp host first (Litterbox by default), then URLs go in form fields / message. Upload failure aborts the whole send (atomic).
-- [x] **UX extras**: in-memory queue on network failure + Retry; 45s cooldown; max 3 images / 2 MiB each; endpoint-not-configured message when `FEEDBACK_FORM_URL` is empty.
+- [x] **Delivery**: multipart POST to `FEEDBACK_FORM_URL` (`--dart-define`). Recommended: **Formspree** form + **Telegram Workflow** (bot token stays in Formspree, not the app). Alternatives: Forminit/Getform or a Make/n8n webhook → Telegram. Free Formspree rejects binary files — screenshots upload to a temp host first (Litterbox by default), then URLs go in form fields / message. Host policy rejects abort the send without queuing (atomic); transient upload/network failures queue for Retry (same as form POST).
+- [x] **UX extras**: in-memory queue on transient network failure + Retry; 45s cooldown; max 3 images / 2 MiB each; endpoint-not-configured message when `FEEDBACK_FORM_URL` is empty.
 
 ### 9. Offline Progress
 - [ ] **Time Tracking**: Calculate the duration the user was away from the app.
