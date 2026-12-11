@@ -192,7 +192,7 @@
     "feedback": "Feedback",
     "feedbackTitle": "Send beta feedback",
     "feedbackBody": "Found a bug, awkward UX, or balance oddity? Send a note (and optional screenshots). It goes to the developer — no account required.",
-    "feedbackPrivacyNote": "We attach app version, platform, OS, and device model. Name, email, and screenshots are optional. Your save is not uploaded.",
+    "feedbackPrivacyNote": "We attach app version, platform, OS, and device model. Name, email, and screenshots are optional. Screenshots are uploaded to a temporary public host so we can review them; your save is not uploaded.",
     "feedbackCategoryLabel": "Category",
     "feedbackCategoryBug": "Bug",
     "feedbackCategoryBalance": "Balance",

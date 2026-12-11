@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/theme/app_theme.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_device_info_collector.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_endpoint_config.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_form_client.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_screenshot_uploader.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_device_info_port.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_endpoint_port.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_screenshot_upload_port.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_submit_port.dart';
 import 'package:idle_laboratory/features/home/domain/services/feedback_service.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/feedback/feedback_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/feedback/toast/feedback_toast_bloc.dart';
@@ -18,13 +18,13 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockAppLayoutBloc extends Mock implements AppLayoutBloc {}
 
-class _MockClient extends Mock implements FeedbackFormClient {}
+class _MockSubmitPort extends Mock implements FeedbackSubmitPort {}
 
-class _MockDeviceInfo extends Mock implements FeedbackDeviceInfoCollector {}
+class _MockDeviceInfo extends Mock implements FeedbackDeviceInfoPort {}
 
-class _MockUploader extends Mock implements FeedbackScreenshotUploader {}
+class _MockUploader extends Mock implements FeedbackScreenshotUploadPort {}
 
-class _FakeEndpointConfig extends Fake implements FeedbackEndpointConfig {
+class _FakeEndpointPort extends Fake implements FeedbackEndpointPort {
   @override
   bool get isConfigured => true;
 
@@ -42,9 +42,9 @@ void main() {
     toastBloc = FeedbackToastBloc();
     feedbackBloc = FeedbackBloc(
       FeedbackService(
-        _MockClient(),
+        _MockSubmitPort(),
         _MockDeviceInfo(),
-        _FakeEndpointConfig(),
+        _FakeEndpointPort(),
         _MockUploader(),
       ),
     );

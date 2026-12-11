@@ -460,7 +460,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackPrivacyNote.
   ///
   /// In en, this message translates to:
-  /// **'We attach app version, platform, OS, and device model. Name, email, and screenshots are optional. Your save is not uploaded.'**
+  /// **'We attach app version, platform, OS, and device model. Name, email, and screenshots are optional. Screenshots are uploaded to a temporary public host so we can review them; your save is not uploaded.'**
   String get feedbackPrivacyNote;
 
   /// No description provided for @feedbackCategoryLabel.

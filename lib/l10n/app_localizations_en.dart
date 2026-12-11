@@ -239,7 +239,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedbackPrivacyNote =>
-      'We attach app version, platform, OS, and device model. Name, email, and screenshots are optional. Your save is not uploaded.';
+      'We attach app version, platform, OS, and device model. Name, email, and screenshots are optional. Screenshots are uploaded to a temporary public host so we can review them; your save is not uploaded.';
 
   @override
   String get feedbackCategoryLabel => 'Category';

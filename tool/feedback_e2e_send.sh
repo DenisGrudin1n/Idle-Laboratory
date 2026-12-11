@@ -1,14 +1,24 @@
 #!/usr/bin/env bash
 # Live smoke: upload 3 screenshots then POST Formspree with all fields.
+#
+# Requires a directory of PNGs via FEEDBACK_E2E_ASSETS_DIR (or CURSOR_ASSETS).
+# Optional overrides: FEEDBACK_FORM_URL, FEEDBACK_SCREENSHOT_UPLOAD_URL,
+# FEEDBACK_E2E_IMG1 / _IMG2 / _IMG3 (absolute paths).
 set -euo pipefail
 
 FORM_URL="${FEEDBACK_FORM_URL:-https://formspree.io/f/mdezeoey}"
 UPLOAD_URL="${FEEDBACK_SCREENSHOT_UPLOAD_URL:-https://litterbox.catbox.moe/resources/internals/api.php}"
-ASSETS_DIR="${CURSOR_ASSETS:-/Users/denisgrudinin/.cursor/projects/Volumes-Lexar-dev-flutter-projects-idle-laboratory/assets}"
+ASSETS_DIR="${FEEDBACK_E2E_ASSETS_DIR:-${CURSOR_ASSETS:-}}"
 
-IMG1="$ASSETS_DIR/Screenshot_2026-12-11_at_16.48.00-ff0d8688-013a-45aa-a60f-d6e2e7c162f7.png"
-IMG2="$ASSETS_DIR/Screenshot_2026-12-11_at_16.43.03-f3bc1e23-3a91-423d-9b44-a6877d8fd284.png"
-IMG3="$ASSETS_DIR/Screenshot_2026-12-11_at_02.16.37-e53b8c50-0446-4e78-9253-5e80404b6873.png"
+if [[ -z "$ASSETS_DIR" && -z "${FEEDBACK_E2E_IMG1:-}" ]]; then
+  echo "Set FEEDBACK_E2E_ASSETS_DIR (or CURSOR_ASSETS) to a folder with screenshots,"
+  echo "or pass FEEDBACK_E2E_IMG1 / FEEDBACK_E2E_IMG2 / FEEDBACK_E2E_IMG3 absolute paths."
+  exit 2
+fi
+
+IMG1="${FEEDBACK_E2E_IMG1:-$ASSETS_DIR/Screenshot_2026-12-11_at_16.48.00-ff0d8688-013a-45aa-a60f-d6e2e7c162f7.png}"
+IMG2="${FEEDBACK_E2E_IMG2:-$ASSETS_DIR/Screenshot_2026-12-11_at_16.43.03-f3bc1e23-3a91-423d-9b44-a6877d8fd284.png}"
+IMG3="${FEEDBACK_E2E_IMG3:-$ASSETS_DIR/Screenshot_2026-12-11_at_02.16.37-e53b8c50-0446-4e78-9253-5e80404b6873.png}"
 
 for f in "$IMG1" "$IMG2" "$IMG3"; do
   [[ -f "$f" ]] || { echo "Missing $f"; exit 2; }

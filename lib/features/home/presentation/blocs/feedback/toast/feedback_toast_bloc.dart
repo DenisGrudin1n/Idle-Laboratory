@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:idle_laboratory/core/bloc/safe_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 part 'feedback_toast_event.dart';
@@ -12,7 +11,7 @@ part 'feedback_toast_bloc.freezed.dart';
 /// App-scoped: provide once at [AppWidget] via `BlocProvider(create: getIt)`.
 /// `@injectable` factory (not singleton) so dispose does not poison getIt.
 @injectable
-class FeedbackToastBloc extends SafeBloc<FeedbackToastEvent, FeedbackToastState> {
+class FeedbackToastBloc extends Bloc<FeedbackToastEvent, FeedbackToastState> {
   FeedbackToastBloc() : super(const FeedbackToastState()) {
     on<_Enqueue>(_onEnqueue);
     on<_PresentationFinished>(_onPresentationFinished);

@@ -2,16 +2,18 @@ import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:idle_laboratory/features/home/domain/models/feedback_device_snapshot.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_device_info_port.dart';
 import 'package:injectable/injectable.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// Collects app/device metadata for feedback payloads (Flutter plugin bridge).
-@lazySingleton
-class FeedbackDeviceInfoCollector {
+@LazySingleton(as: FeedbackDeviceInfoPort)
+class FeedbackDeviceInfoCollector implements FeedbackDeviceInfoPort {
   FeedbackDeviceInfoCollector();
 
   final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
 
+  @override
   Future<FeedbackDeviceSnapshot> collect() async {
     final package = await PackageInfo.fromPlatform();
     final platform = Platform.operatingSystem;

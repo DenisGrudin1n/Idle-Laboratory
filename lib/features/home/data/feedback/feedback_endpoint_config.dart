@@ -1,11 +1,14 @@
 import 'package:idle_laboratory/core/constants/feedback_endpoints.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_endpoint_port.dart';
 import 'package:injectable/injectable.dart';
 
-/// Resolves the outbound feedback URL (overridable in tests).
-@lazySingleton
-class FeedbackEndpointConfig {
+@LazySingleton(as: FeedbackEndpointPort)
+class FeedbackEndpointConfig implements FeedbackEndpointPort {
   const FeedbackEndpointConfig();
 
+  @override
   String get submitUrl => FeedbackEndpoints.submitUrl.trim();
+
+  @override
   bool get isConfigured => submitUrl.isNotEmpty;
 }

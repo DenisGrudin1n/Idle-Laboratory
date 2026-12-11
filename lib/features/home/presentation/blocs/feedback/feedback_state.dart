@@ -21,14 +21,10 @@ abstract class FeedbackState with _$FeedbackState {
   /// Enables Send when required fields are filled. Length / format rules still run on submit.
   bool get canSubmit {
     if (isSubmitting) return false;
-    if (message.trim().isEmpty) return false;
-    if (name.trim().length > FeedbackLimits.maxNameLength) return false;
-    final trimmedEmail = email.trim();
-    if (trimmedEmail.isNotEmpty &&
-        (trimmedEmail.length > FeedbackLimits.maxEmailLength ||
-            !FeedbackLimits.emailPattern.hasMatch(trimmedEmail))) {
-      return false;
-    }
-    return true;
+    return FeedbackFormValidators.canEnableSubmit(
+      message: message,
+      name: name,
+      email: email,
+    );
   }
 }

@@ -1,20 +1,24 @@
 import 'package:http/http.dart' as http;
 import 'package:idle_laboratory/core/enums/feedback_category.dart';
 import 'package:idle_laboratory/core/extensions/feedback_category_ext.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_endpoint_config.dart';
+import 'package:idle_laboratory/features/home/domain/exceptions/feedback_transport_exceptions.dart';
 import 'package:idle_laboratory/features/home/domain/models/feedback_device_snapshot.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_endpoint_port.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_submit_port.dart';
 import 'package:injectable/injectable.dart';
 
 /// Multipart POST to Formspree / Forminit / Make webhook (no Telegram secrets in-app).
 ///
 /// Screenshots are sent as HTTPS URL fields (uploaded earlier) — free Formspree
 /// rejects binary file parts.
-@lazySingleton
-class FeedbackFormClient {
-  FeedbackFormClient(this._config);
+@LazySingleton(as: FeedbackSubmitPort)
+class FeedbackFormClient implements FeedbackSubmitPort {
+  FeedbackFormClient(this._config, this._httpClient);
 
-  final FeedbackEndpointConfig _config;
+  final FeedbackEndpointPort _config;
+  final http.Client _httpClient;
 
+  @override
   Future<void> submit({
     required String message,
     required String name,
@@ -47,7 +51,7 @@ class FeedbackFormClient {
       request.fields['screenshots'] = screenshotUrls.join('\n');
     }
 
-    final streamed = await request.send().timeout(const Duration(seconds: 45));
+    final streamed = await _httpClient.send(request).timeout(const Duration(seconds: 45));
     final response = await http.Response.fromStream(streamed);
     if (response.statusCode >= 200 && response.statusCode < 300) return;
 
@@ -58,19 +62,13 @@ class FeedbackFormClient {
 
   String _composeMessage(String message, List<String> screenshotUrls) {
     if (screenshotUrls.isEmpty) return message;
-    final buffer = StringBuffer(message)..writeln()..writeln()..writeln('Screenshots:');
+    final buffer = StringBuffer(message)
+      ..writeln()
+      ..writeln()
+      ..writeln('Screenshots:');
     for (var i = 0; i < screenshotUrls.length; i++) {
       buffer.writeln('${i + 1}. ${screenshotUrls[i]}');
     }
     return buffer.toString().trimRight();
   }
-}
-
-/// Non-network HTTP rejection from the feedback endpoint.
-class FeedbackSubmitException implements Exception {
-  FeedbackSubmitException(this.message);
-  final String message;
-
-  @override
-  String toString() => message;
 }

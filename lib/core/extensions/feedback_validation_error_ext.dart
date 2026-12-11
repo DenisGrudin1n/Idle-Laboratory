@@ -1,5 +1,5 @@
 import 'package:idle_laboratory/core/enums/feedback_error_placement.dart';
-import 'package:idle_laboratory/features/home/domain/services/feedback_service.dart';
+import 'package:idle_laboratory/core/enums/feedback_validation_error.dart';
 import 'package:idle_laboratory/l10n/app_localizations.dart';
 
 extension FeedbackValidationErrorExt on FeedbackValidationError {

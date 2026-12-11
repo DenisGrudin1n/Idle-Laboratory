@@ -3,23 +3,26 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_laboratory/core/constants/feedback_limits.dart';
 import 'package:idle_laboratory/core/enums/feedback_category.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_device_info_collector.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_endpoint_config.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_form_client.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_screenshot_uploader.dart';
+import 'package:idle_laboratory/core/enums/feedback_validation_error.dart';
+import 'package:idle_laboratory/core/exceptions/feedback_validation_exception.dart';
+import 'package:idle_laboratory/features/home/domain/exceptions/feedback_transport_exceptions.dart';
 import 'package:idle_laboratory/features/home/domain/models/feedback_attachment.dart';
 import 'package:idle_laboratory/features/home/domain/models/feedback_device_snapshot.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_device_info_port.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_endpoint_port.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_screenshot_upload_port.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_submit_port.dart';
 import 'package:idle_laboratory/features/home/domain/services/feedback_service.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockClient extends Mock implements FeedbackFormClient {}
+class _MockSubmitPort extends Mock implements FeedbackSubmitPort {}
 
-class _MockDeviceInfo extends Mock implements FeedbackDeviceInfoCollector {}
+class _MockDeviceInfo extends Mock implements FeedbackDeviceInfoPort {}
 
-class _MockUploader extends Mock implements FeedbackScreenshotUploader {}
+class _MockUploader extends Mock implements FeedbackScreenshotUploadPort {}
 
-class _FakeEndpointConfig extends Fake implements FeedbackEndpointConfig {
-  _FakeEndpointConfig({required this.configured});
+class _FakeEndpointPort extends Fake implements FeedbackEndpointPort {
+  _FakeEndpointPort({required this.configured});
 
   final bool configured;
 
@@ -32,7 +35,7 @@ class _FakeEndpointConfig extends Fake implements FeedbackEndpointConfig {
 
 void main() {
   late FeedbackService service;
-  late _MockClient client;
+  late _MockSubmitPort submitPort;
   late _MockDeviceInfo deviceInfo;
   late _MockUploader uploader;
 
@@ -50,13 +53,13 @@ void main() {
   });
 
   setUp(() {
-    client = _MockClient();
+    submitPort = _MockSubmitPort();
     deviceInfo = _MockDeviceInfo();
     uploader = _MockUploader();
     service = FeedbackService(
-      client,
+      submitPort,
       deviceInfo,
-      _FakeEndpointConfig(configured: true),
+      _FakeEndpointPort(configured: true),
       uploader,
     );
     when(deviceInfo.collect).thenAnswer(
@@ -69,7 +72,7 @@ void main() {
       ),
     );
     when(
-      () => client.submit(
+      () => submitPort.submit(
         message: any(named: 'message'),
         name: any(named: 'name'),
         email: any(named: 'email'),
@@ -133,9 +136,9 @@ void main() {
 
   test('validate rejects missing endpoint', () {
     final unconfigured = FeedbackService(
-      client,
+      submitPort,
       deviceInfo,
-      _FakeEndpointConfig(configured: false),
+      _FakeEndpointPort(configured: false),
       uploader,
     );
     expect(
@@ -176,7 +179,7 @@ void main() {
       ),
     );
     verifyNever(
-      () => client.submit(
+      () => submitPort.submit(
         message: any(named: 'message'),
         name: any(named: 'name'),
         email: any(named: 'email'),
@@ -214,7 +217,7 @@ void main() {
     );
 
     final verified = verify(
-      () => client.submit(
+      () => submitPort.submit(
         message: captureAny(named: 'message'),
         name: 'Tester',
         email: 'denish@testmail.com',

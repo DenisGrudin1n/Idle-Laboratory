@@ -165,7 +165,7 @@ lib/features/home/
 
 **Main services:** `EnergyService`, `CellsService`, `PrestigeService`, `StatisticsService`, `StorageService`, `StoryLoreService`, `AppLifecycleService`, `FeedbackService`.
 
-**Main BLoCs:** `AppLayoutBloc`, `NavigationBloc`, `EnergyBloc`, `CellsBloc`, `PrestigeBloc`, `CraftingBloc`, `StorageBloc`, `StatisticsBloc`, `StoryLoreBloc`, `SettingsBloc`, `AchievementsBloc`, `AchievementToastQueueBloc`, `StorageBadgeBloc`, `FeedbackBloc`, `SupportBloc`.
+**Main BLoCs:** `AppLayoutBloc`, `NavigationBloc`, `EnergyBloc`, `CellsBloc`, `PrestigeBloc`, `CraftingBloc`, `StorageBloc`, `StatisticsBloc`, `StoryLoreBloc`, `SettingsBloc`, `AchievementsBloc`, `AchievementToastQueueBloc`, `FeedbackToastBloc`, `StorageBadgeBloc`, `FeedbackBloc`, `SupportBloc`.
 
 **In-app tabs** (`MainNavigationTab`): cells, crafting, settings, statistics, achievements, **feedback**, support.
 

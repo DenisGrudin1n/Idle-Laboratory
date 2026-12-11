@@ -1,44 +1,30 @@
 import 'package:idle_laboratory/core/constants/feedback_limits.dart';
 import 'package:idle_laboratory/core/enums/feedback_category.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_device_info_collector.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_endpoint_config.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_form_client.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_screenshot_uploader.dart';
+import 'package:idle_laboratory/core/enums/feedback_validation_error.dart';
+import 'package:idle_laboratory/core/exceptions/feedback_validation_exception.dart';
+import 'package:idle_laboratory/core/utils/feedback_form_validators.dart';
+import 'package:idle_laboratory/features/home/domain/exceptions/feedback_transport_exceptions.dart';
 import 'package:idle_laboratory/features/home/domain/models/feedback_attachment.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_device_info_port.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_endpoint_port.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_screenshot_upload_port.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_submit_port.dart';
 import 'package:injectable/injectable.dart';
-
-enum FeedbackValidationError {
-  notConfigured,
-  messageTooShort,
-  messageTooLong,
-  nameTooLong,
-  emailInvalid,
-  tooManyAttachments,
-  attachmentTooLarge,
-  attachmentUploadFailed,
-  cooldown,
-}
-
-class FeedbackValidationException implements Exception {
-  FeedbackValidationException(this.errors) : assert(errors.isNotEmpty, 'errors required');
-
-  final List<FeedbackValidationError> errors;
-}
 
 /// Validates, rate-limits, and submits beta feedback (thin outbound HTTPS only).
 @lazySingleton
 class FeedbackService {
   FeedbackService(
-    this._client,
+    this._submitPort,
     this._deviceInfo,
     this._endpointConfig,
     this._screenshotUploader,
   );
 
-  final FeedbackFormClient _client;
-  final FeedbackDeviceInfoCollector _deviceInfo;
-  final FeedbackEndpointConfig _endpointConfig;
-  final FeedbackScreenshotUploader _screenshotUploader;
+  final FeedbackSubmitPort _submitPort;
+  final FeedbackDeviceInfoPort _deviceInfo;
+  final FeedbackEndpointPort _endpointConfig;
+  final FeedbackScreenshotUploadPort _screenshotUploader;
 
   DateTime? _lastSubmitAt;
   _QueuedFeedback? _queued;
@@ -57,33 +43,13 @@ class FeedbackService {
       return const [FeedbackValidationError.notConfigured];
     }
 
-    final errors = <FeedbackValidationError>[];
-    final trimmedMessage = message.trim();
-    if (trimmedMessage.length < FeedbackLimits.minMessageLength) {
-      errors.add(FeedbackValidationError.messageTooShort);
-    } else if (trimmedMessage.length > FeedbackLimits.maxMessageLength) {
-      errors.add(FeedbackValidationError.messageTooLong);
-    }
-    if (name.trim().length > FeedbackLimits.maxNameLength) {
-      errors.add(FeedbackValidationError.nameTooLong);
-    }
-    final trimmedEmail = email.trim();
-    if (trimmedEmail.isNotEmpty) {
-      if (trimmedEmail.length > FeedbackLimits.maxEmailLength ||
-          !FeedbackLimits.emailPattern.hasMatch(trimmedEmail)) {
-        errors.add(FeedbackValidationError.emailInvalid);
-      }
-    }
-    if (attachments.length > FeedbackLimits.maxAttachments) {
-      errors.add(FeedbackValidationError.tooManyAttachments);
-    } else {
-      for (final attachment in attachments) {
-        if (attachment.sizeBytes > FeedbackLimits.maxAttachmentBytes) {
-          errors.add(FeedbackValidationError.attachmentTooLarge);
-          break;
-        }
-      }
-    }
+    final errors = FeedbackFormValidators.fieldErrors(
+      message: message,
+      name: name,
+      email: email,
+      attachmentByteLengths: attachments.map((a) => a.sizeBytes),
+    );
+
     if (!ignoreCooldown && _lastSubmitAt != null) {
       final elapsed = DateTime.now().difference(_lastSubmitAt!);
       if (elapsed < FeedbackLimits.submitCooldown) {
@@ -172,7 +138,7 @@ class FeedbackService {
     }
 
     final device = await _deviceInfo.collect();
-    await _client.submit(
+    await _submitPort.submit(
       message: payload.message,
       name: payload.name,
       email: payload.email,

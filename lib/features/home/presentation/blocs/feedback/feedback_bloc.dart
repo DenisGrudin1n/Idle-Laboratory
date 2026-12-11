@@ -1,9 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:idle_laboratory/core/bloc/safe_bloc.dart';
-import 'package:idle_laboratory/core/constants/feedback_limits.dart';
 import 'package:idle_laboratory/core/enums/feedback_category.dart';
-import 'package:idle_laboratory/features/home/data/feedback/feedback_form_client.dart';
+import 'package:idle_laboratory/core/enums/feedback_validation_error.dart';
+import 'package:idle_laboratory/core/exceptions/feedback_validation_exception.dart';
+import 'package:idle_laboratory/core/utils/feedback_form_validators.dart';
+import 'package:idle_laboratory/features/home/domain/exceptions/feedback_transport_exceptions.dart';
 import 'package:idle_laboratory/features/home/domain/models/feedback_attachment.dart';
 import 'package:idle_laboratory/features/home/domain/services/feedback_service.dart';
 import 'package:injectable/injectable.dart';
@@ -13,7 +14,7 @@ part 'feedback_state.dart';
 part 'feedback_bloc.freezed.dart';
 
 @injectable
-class FeedbackBloc extends SafeBloc<FeedbackEvent, FeedbackState> {
+class FeedbackBloc extends Bloc<FeedbackEvent, FeedbackState> {
   FeedbackBloc(this._feedbackService) : super(const FeedbackState()) {
     on<_MessageChanged>(_onMessageChanged);
     on<_NameChanged>(_onNameChanged);
@@ -94,6 +95,7 @@ class FeedbackBloc extends SafeBloc<FeedbackEvent, FeedbackState> {
       emit(
         state.copyWith(
           isSubmitting: false,
+          showValidation: true,
           validationErrors: error.errors,
           hasQueued: _feedbackService.hasQueued,
         ),
@@ -119,7 +121,7 @@ class FeedbackBloc extends SafeBloc<FeedbackEvent, FeedbackState> {
 
   Future<void> _onRetryQueued(_RetryQueued event, Emitter<FeedbackState> emit) async {
     if (!_feedbackService.hasQueued) return;
-    emit(_withClearedStatus(state).copyWith(isSubmitting: true));
+    emit(_withClearedStatus(state).copyWith(isSubmitting: true, showValidation: true));
     try {
       await _feedbackService.flushQueue();
       emit(const FeedbackState(didSucceed: true));
@@ -127,6 +129,7 @@ class FeedbackBloc extends SafeBloc<FeedbackEvent, FeedbackState> {
       emit(
         state.copyWith(
           isSubmitting: false,
+          showValidation: true,
           validationErrors: error.errors,
           hasQueued: _feedbackService.hasQueued,
         ),

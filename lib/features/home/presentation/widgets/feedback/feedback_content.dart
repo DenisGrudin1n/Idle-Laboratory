@@ -7,6 +7,7 @@ import 'package:idle_laboratory/core/constants/feedback_limits.dart';
 import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/feedback_category.dart';
 import 'package:idle_laboratory/core/enums/feedback_error_placement.dart';
+import 'package:idle_laboratory/core/enums/feedback_validation_error.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/extensions/feedback_category_ext.dart';
 import 'package:idle_laboratory/core/extensions/feedback_validation_error_ext.dart';
@@ -15,7 +16,6 @@ import 'package:idle_laboratory/core/widgets/action_button.dart';
 import 'package:idle_laboratory/core/widgets/app_scrollbar.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
 import 'package:idle_laboratory/features/home/domain/models/feedback_attachment.dart';
-import 'package:idle_laboratory/features/home/domain/services/feedback_service.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/feedback/feedback_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/feedback/toast/feedback_toast_bloc.dart';
 import 'package:idle_laboratory/l10n/app_localizations.dart';
@@ -168,6 +168,7 @@ class _FeedbackContentState extends State<FeedbackContent> {
         source: ImageSource.gallery,
         maxWidth: 1600,
         imageQuality: 72,
+        requestFullMetadata: false,
       );
       if (file == null || !context.mounted) return;
 
@@ -193,9 +194,11 @@ class _FeedbackContentState extends State<FeedbackContent> {
   }
 
   String? _formStatusText(AppLocalizations l10n, FeedbackState state) {
-    for (final error in state.validationErrors) {
-      if (error.placement == FeedbackErrorPlacement.form) {
-        return error.localize(l10n);
+    if (state.showValidation) {
+      for (final error in state.validationErrors) {
+        if (error.placement == FeedbackErrorPlacement.form) {
+          return error.localize(l10n);
+        }
       }
     }
     if (state.submitFailed) {
@@ -211,6 +214,7 @@ class _FeedbackContentState extends State<FeedbackContent> {
         previous.canSubmit != current.canSubmit ||
         previous.didSucceed != current.didSucceed ||
         previous.submitFailed != current.submitFailed ||
+        previous.showValidation != current.showValidation ||
         previous.validationErrors != current.validationErrors ||
         previous.hasQueued != current.hasQueued;
   }
@@ -229,36 +233,42 @@ class _FeedbackContentState extends State<FeedbackContent> {
 
         return AppScrollbar(
           controller: _scrollController,
-          child: ListView(
+          child: CustomScrollView(
             controller: _scrollController,
-            padding: EdgeInsets.zero,
-            children: [
-              SectionCard(
-                padding: EdgeInsets.all(padding),
-                child: BlocConsumer<FeedbackBloc, FeedbackState>(
-                  listenWhen: (previous, current) =>
-                      previous.didSucceed != current.didSucceed && current.didSucceed,
-                  listener: (context, state) {
-                    if (!state.didSucceed) return;
-                    _messageController.clear();
-                    _nameController.clear();
-                    _emailController.clear();
-                    context.read<FeedbackToastBloc>().add(
-                          FeedbackToastEvent.enqueue(l10n.feedbackSendSuccess),
-                        );
-                  },
-                  // Avoid rebuilding TextFields on every keystroke — that was
-                  // dropping focus / eating input on desktop.
-                  buildWhen: _chromeChanged,
-                  builder: (context, state) {
-                    final readOnly = state.isSubmitting;
-                    final errors = state.validationErrors;
-                    final nameError = _errorFor(l10n, errors, FeedbackErrorPlacement.name);
-                    final emailError = _errorFor(l10n, errors, FeedbackErrorPlacement.email);
-                    final messageError = _errorFor(l10n, errors, FeedbackErrorPlacement.message);
-                    final attachmentsError =
-                        _errorFor(l10n, errors, FeedbackErrorPlacement.attachments);
-                    final formStatus = _formStatusText(l10n, state);
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.zero,
+                sliver: SliverList.list(
+                  children: [
+                    SectionCard(
+                      padding: EdgeInsets.all(padding),
+                      child: BlocConsumer<FeedbackBloc, FeedbackState>(
+                        listenWhen: (previous, current) =>
+                            previous.didSucceed != current.didSucceed && current.didSucceed,
+                        listener: (context, state) {
+                          if (!state.didSucceed) return;
+                          _messageController.clear();
+                          _nameController.clear();
+                          _emailController.clear();
+                          context.read<FeedbackToastBloc>().add(
+                                FeedbackToastEvent.enqueue(l10n.feedbackSendSuccess),
+                              );
+                        },
+                        // Avoid rebuilding TextFields on every keystroke — that was
+                        // dropping focus / eating input on desktop.
+                        buildWhen: _chromeChanged,
+                        builder: (context, state) {
+                          final readOnly = state.isSubmitting;
+                          final errors = state.showValidation
+                              ? state.validationErrors
+                              : const <FeedbackValidationError>[];
+                          final nameError = _errorFor(l10n, errors, FeedbackErrorPlacement.name);
+                          final emailError = _errorFor(l10n, errors, FeedbackErrorPlacement.email);
+                          final messageError =
+                              _errorFor(l10n, errors, FeedbackErrorPlacement.message);
+                          final attachmentsError =
+                              _errorFor(l10n, errors, FeedbackErrorPlacement.attachments);
+                          final formStatus = _formStatusText(l10n, state);
                     final formStatusIsError = formStatus != null;
                     final canAddImage =
                         !readOnly && state.attachments.length < FeedbackLimits.maxAttachments;
@@ -486,6 +496,9 @@ class _FeedbackContentState extends State<FeedbackContent> {
                       ],
                     );
                   },
+                ),
+              ),
+                  ],
                 ),
               ),
             ],
