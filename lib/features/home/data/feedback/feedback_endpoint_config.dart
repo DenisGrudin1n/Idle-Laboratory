@@ -11,4 +11,10 @@ class FeedbackEndpointConfig implements FeedbackEndpointPort {
 
   @override
   bool get isConfigured => submitUrl.isNotEmpty;
+
+  @override
+  String get screenshotUploadUrl => FeedbackEndpoints.screenshotUploadUrl.trim();
+
+  @override
+  String get screenshotRetention => FeedbackEndpoints.screenshotRetention.trim();
 }

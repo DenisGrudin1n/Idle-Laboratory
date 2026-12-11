@@ -30,6 +30,12 @@ class _FakeEndpointPort extends Fake implements FeedbackEndpointPort {
 
   @override
   String get submitUrl => 'https://example.test/form';
+
+  @override
+  String get screenshotUploadUrl => 'https://example.test/upload';
+
+  @override
+  String get screenshotRetention => '72h';
 }
 
 void main() {

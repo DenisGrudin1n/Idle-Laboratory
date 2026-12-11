@@ -31,6 +31,12 @@ class _FakeEndpointPort extends Fake implements FeedbackEndpointPort {
 
   @override
   String get submitUrl => configured ? 'https://example.test/form' : '';
+
+  @override
+  String get screenshotUploadUrl => 'https://example.test/upload';
+
+  @override
+  String get screenshotRetention => '72h';
 }
 
 void main() {
@@ -41,6 +47,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(FeedbackCategory.bug);
+    registerFallbackValue(const <FeedbackAttachment>[]);
     registerFallbackValue(
       const FeedbackDeviceSnapshot(
         appVersion: '0',
@@ -152,7 +159,7 @@ void main() {
     );
   });
 
-  test('submit aborts entirely when screenshot upload fails', () async {
+  test('submit aborts without queue on screenshot upload policy reject', () async {
     final shot = FeedbackAttachment(
       id: '1',
       fileName: 'a.png',
@@ -189,6 +196,37 @@ void main() {
       ),
     );
     expect(service.hasQueued, isFalse);
+  });
+
+  test('submit queues on transient screenshot upload network failure', () async {
+    final shot = FeedbackAttachment(
+      id: '1',
+      fileName: 'a.png',
+      bytes: Uint8List.fromList([1, 2, 3]),
+    );
+    when(() => uploader.uploadAll(any())).thenThrow(Exception('socket hang up'));
+
+    await expectLater(
+      () => service.submit(
+        message: 'Something broke in crafting.',
+        name: 'Tester',
+        email: 'denish@testmail.com',
+        category: FeedbackCategory.bug,
+        attachments: [shot],
+      ),
+      throwsA(isA<Exception>()),
+    );
+    verifyNever(
+      () => submitPort.submit(
+        message: any(named: 'message'),
+        name: any(named: 'name'),
+        email: any(named: 'email'),
+        category: any(named: 'category'),
+        device: any(named: 'device'),
+        screenshotUrls: any(named: 'screenshotUrls'),
+      ),
+    );
+    expect(service.hasQueued, isTrue);
   });
 
   test('submit uploads screenshots then posts URLs', () async {

@@ -19,7 +19,7 @@ class FeedbackService {
     this._deviceInfo,
     this._endpointConfig,
     this._screenshotUploader, {
-    DateTime Function()? clock,
+    @ignoreParam DateTime Function()? clock,
   }) : _now = clock ?? DateTime.now;
 
   final FeedbackSubmitPort _submitPort;
@@ -64,7 +64,9 @@ class FeedbackService {
     return errors;
   }
 
-  /// Submits now. Queues only on transport failures (not HTTP / upload policy rejects).
+  /// Submits now. Queues on transient transport failures (form POST *or* screenshot
+  /// upload network/timeout). Does **not** queue HTTP/policy rejects
+  /// ([FeedbackSubmitException], [FeedbackScreenshotUploadException] → validation).
   ///
   /// If screenshots are attached, every image must upload successfully before the
   /// form is posted — otherwise nothing is sent.
@@ -142,15 +144,12 @@ class FeedbackService {
       try {
         screenshotUrls = await _screenshotUploader.uploadAll(payload.attachments);
       } on FeedbackScreenshotUploadException {
-        throw FeedbackValidationException(const [
-          FeedbackValidationError.attachmentUploadFailed,
-        ]);
-      } on Object {
-        // Network / timeout while uploading — treat as attachment failure (atomic).
+        // Host policy / non-HTTPS body — not retryable via queue.
         throw FeedbackValidationException(const [
           FeedbackValidationError.attachmentUploadFailed,
         ]);
       }
+      // Transient network / timeout: propagate so [submit] can queue the payload.
     }
 
     final device = await _deviceInfo.collect();

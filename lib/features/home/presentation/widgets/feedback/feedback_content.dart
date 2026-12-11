@@ -1,5 +1,4 @@
 import 'dart:developer' as developer;
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,23 +11,24 @@ import 'package:idle_laboratory/core/enums/feedback_validation_error.dart';
 import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/extensions/feedback_category_ext.dart';
 import 'package:idle_laboratory/core/extensions/feedback_validation_error_ext.dart';
+import 'package:idle_laboratory/core/helper/get_it_service_locator.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/core/widgets/action_button.dart';
 import 'package:idle_laboratory/core/widgets/app_scrollbar.dart';
 import 'package:idle_laboratory/core/widgets/app_text_field.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
 import 'package:idle_laboratory/features/home/domain/models/feedback_attachment.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_image_pick_port.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/feedback/feedback_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/feedback/toast/feedback_toast_bloc.dart';
 import 'package:idle_laboratory/l10n/app_localizations.dart';
-import 'package:image_picker/image_picker.dart';
 
 /// Beta feedback form. Expects [FeedbackBloc] above (see [CellsScreen]).
 class FeedbackContent extends StatefulWidget {
   const FeedbackContent({this.imagePicker, super.key});
 
-  /// Injectable for tests; defaults to [ImagePicker].
-  final ImagePicker? imagePicker;
+  /// Injectable for tests; defaults to [getIt] [FeedbackImagePickPort].
+  final FeedbackImagePickPort? imagePicker;
 
   @override
   State<FeedbackContent> createState() => _FeedbackContentState();
@@ -39,7 +39,9 @@ class _FeedbackContentState extends State<FeedbackContent> {
   final _messageController = TextEditingController();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  late final ImagePicker _picker = widget.imagePicker ?? ImagePicker();
+
+  FeedbackImagePickPort get _imagePicker =>
+      widget.imagePicker ?? getIt<FeedbackImagePickPort>();
 
   @override
   void dispose() {
@@ -67,30 +69,19 @@ class _FeedbackContentState extends State<FeedbackContent> {
     if (bloc.state.isSubmitting) return;
 
     try {
-      final file = await _picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1600,
-        imageQuality: 72,
-        requestFullMetadata: false,
-      );
-      if (file == null || !context.mounted) return;
-
-      final bytes = await file.readAsBytes();
+      final result = await _imagePicker.pickFromGallery();
       if (!context.mounted) return;
-      if (bytes.length > FeedbackLimits.maxAttachmentBytes) {
-        bloc.add(const FeedbackEvent.surfaceValidation(FeedbackValidationError.attachmentTooLarge));
-        return;
-      }
 
-      bloc.add(
-        FeedbackEvent.attachmentAdded(
-          FeedbackAttachment(
-            id: '${DateTime.now().microsecondsSinceEpoch}',
-            fileName: file.name.isEmpty ? 'screenshot.jpg' : file.name,
-            bytes: Uint8List.fromList(bytes),
-          ),
-        ),
-      );
+      switch (result) {
+        case FeedbackImagePickCancelled():
+          return;
+        case FeedbackImagePickTooLarge():
+          bloc.add(
+            const FeedbackEvent.surfaceValidation(FeedbackValidationError.attachmentTooLarge),
+          );
+        case FeedbackImagePicked(:final attachment):
+          bloc.add(FeedbackEvent.attachmentAdded(attachment));
+      }
     } on Object catch (error, stackTrace) {
       // Picker cancelled / platform denied — stay quiet in UI; log for TestFlight.
       developer.log(
@@ -145,9 +136,11 @@ class _FeedbackContentState extends State<FeedbackContent> {
           child: CustomScrollView(
             controller: _scrollController,
             slivers: [
-              SliverList.list(
-                children: [
-                  SectionCard(
+              SliverPadding(
+                padding: EdgeInsets.all(padding),
+                sliver: SliverList.list(
+                  children: [
+                    SectionCard(
                       padding: EdgeInsets.all(padding),
                       child: BlocConsumer<FeedbackBloc, FeedbackState>(
                         listenWhen: (previous, current) =>
@@ -176,193 +169,196 @@ class _FeedbackContentState extends State<FeedbackContent> {
                           final attachmentsError =
                               _errorFor(l10n, errors, FeedbackErrorPlacement.attachments);
                           final formStatus = _formStatusText(l10n, state);
-                    final formStatusIsError = formStatus != null;
-                    final canAddImage =
-                        !readOnly && state.attachments.length < FeedbackLimits.maxAttachments;
+                          final formStatusIsError = formStatus != null;
+                          final canAddImage =
+                              !readOnly && state.attachments.length < FeedbackLimits.maxAttachments;
 
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(l10n.feedbackTitle, style: context.styles.sectionHeaderTitle),
-                        SizedBox(height: isMobile ? 8 : 10),
-                        Text(
-                          l10n.feedbackBody,
-                          style: context.styles.bodyLabel.copyWith(
-                            fontWeight: FontWeight.w400,
-                            height: 1.4,
-                          ),
-                        ),
-                        SizedBox(height: isMobile ? 6 : 8),
-                        Text(
-                          l10n.feedbackPrivacyNote,
-                          style: context.styles.bodyLabel.copyWith(
-                            fontWeight: FontWeight.w400,
-                            height: 1.35,
-                            fontSize: isMobile ? 11 : 12,
-                            color: context.color.primaryText.withValues(alpha: 0.7),
-                          ),
-                        ),
-                        SizedBox(height: sectionGap),
-                        Text(l10n.feedbackCategoryLabel, style: context.styles.bodyLabel),
-                        SizedBox(height: labelGap),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final category in FeedbackCategory.values)
-                              _FeedbackCategoryChip(
-                                label: category.localize(l10n),
-                                selected: state.category == category,
-                                enabled: !readOnly,
-                                onTap: () => context.read<FeedbackBloc>().add(
-                                      FeedbackEvent.categoryChanged(category),
-                                    ),
-                              ),
-                          ],
-                        ),
-                        SizedBox(height: sectionGap),
-                        AppTextField(
-                          key: const ValueKey('feedback_name_field'),
-                          controller: _nameController,
-                          label: l10n.feedbackNameLabel,
-                          hint: l10n.feedbackNameHint,
-                          labelGap: labelGap,
-                          dense: true,
-                          readOnly: readOnly,
-                          enabled: !readOnly,
-                          textCapitalization: TextCapitalization.words,
-                          maxLength: FeedbackLimits.maxNameLength,
-                          errorText: nameError,
-                          onChanged: (value) => context.read<FeedbackBloc>().add(
-                                FeedbackEvent.nameChanged(value),
-                              ),
-                        ),
-                        SizedBox(height: fieldGap),
-                        AppTextField(
-                          key: const ValueKey('feedback_email_field'),
-                          controller: _emailController,
-                          label: l10n.feedbackEmailLabel,
-                          hint: l10n.feedbackEmailHint,
-                          labelGap: labelGap,
-                          dense: true,
-                          readOnly: readOnly,
-                          enabled: !readOnly,
-                          keyboardType: TextInputType.emailAddress,
-                          autofillHints: const [AutofillHints.email],
-                          maxLength: FeedbackLimits.maxEmailLength,
-                          errorText: emailError,
-                          onChanged: (value) => context.read<FeedbackBloc>().add(
-                                FeedbackEvent.emailChanged(value),
-                              ),
-                        ),
-                        SizedBox(height: fieldGap),
-                        AppTextField(
-                          key: const ValueKey('feedback_message_field'),
-                          controller: _messageController,
-                          label: l10n.feedbackMessageLabel,
-                          hint: l10n.feedbackMessageHint,
-                          labelGap: labelGap,
-                          readOnly: readOnly,
-                          enabled: !readOnly,
-                          minLines: isMobile ? 5 : 6,
-                          maxLines: 10,
-                          maxLength: FeedbackLimits.maxMessageLength,
-                          errorText: messageError,
-                          onChanged: (value) => context.read<FeedbackBloc>().add(
-                                FeedbackEvent.messageChanged(value),
-                              ),
-                        ),
-                        SizedBox(height: fieldGap),
-                        Text(l10n.feedbackAttachmentsLabel, style: context.styles.bodyLabel),
-                        SizedBox(height: labelGap),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            for (final attachment in state.attachments)
-                              _FeedbackAttachmentThumb(
-                                attachment: attachment,
-                                size: isMobile ? 72.0 : 88.0,
-                                readOnly: readOnly,
-                                onRemove: () => context.read<FeedbackBloc>().add(
-                                      FeedbackEvent.attachmentRemoved(attachment.id),
-                                    ),
-                              ),
-                            if (canAddImage)
-                              _FeedbackAddImageButton(
-                                label: l10n.feedbackAddImage,
-                                isMobile: isMobile,
-                                onTap: () => _pickImage(context),
-                              ),
-                          ],
-                        ),
-                        if (attachmentsError != null) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            attachmentsError,
-                            style: context.styles.bodyLabel.copyWith(
-                              color: context.color.supportNavIcon,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 11,
-                              height: 1.3,
-                            ),
-                          ),
-                        ],
-                        SizedBox(height: sectionGap),
-                        if (formStatus != null) ...[
-                          Text(
-                            formStatus,
-                            style: context.styles.bodyLabel.copyWith(
-                              color: formStatusIsError
-                                  ? context.color.supportNavIcon
-                                  : context.color.green,
-                              fontWeight: formStatusIsError ? FontWeight.w400 : FontWeight.w600,
-                              fontSize: formStatusIsError ? 11 : null,
-                              height: 1.35,
-                            ),
-                          ),
-                          SizedBox(height: isMobile ? 8 : 10),
-                        ],
-                        ActionButton(
-                          icon: state.isSubmitting ? Icons.hourglass_top : Icons.send,
-                          label: state.isSubmitting ? l10n.feedbackSending : l10n.feedbackSend,
-                          isEnabled: state.canSubmit,
-                          onTap: () => context.read<FeedbackBloc>().add(
-                                const FeedbackEvent.submit(),
-                              ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isMobile ? 12 : 16,
-                            vertical: isMobile ? 10 : 12,
-                          ),
-                          fontSize: isMobile ? 12 : 13,
-                          iconSize: isMobile ? 16 : 18,
-                          borderRadius: 8,
-                        ),
-                        if (state.hasQueued && !state.isSubmitting) ...[
-                          SizedBox(height: isMobile ? 8 : 10),
-                          ActionButton(
-                            icon: Icons.cloud_upload_outlined,
-                            label: l10n.feedbackRetryQueued,
-                            onTap: () => context.read<FeedbackBloc>().add(
-                                  const FeedbackEvent.retryQueued(),
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(l10n.feedbackTitle, style: context.styles.sectionHeaderTitle),
+                              SizedBox(height: isMobile ? 8 : 10),
+                              Text(
+                                l10n.feedbackBody,
+                                style: context.styles.bodyLabel.copyWith(
+                                  fontWeight: FontWeight.w400,
+                                  height: 1.4,
                                 ),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: isMobile ? 12 : 16,
-                              vertical: isMobile ? 10 : 12,
-                            ),
-                            fontSize: isMobile ? 12 : 13,
-                            iconSize: isMobile ? 16 : 18,
-                            borderRadius: 8,
-                            enabledColor: context.color.drawerBackground,
-                          ),
-                        ],
-                      ],
-                    );
-                  },
+                              ),
+                              SizedBox(height: isMobile ? 6 : 8),
+                              Text(
+                                l10n.feedbackPrivacyNote,
+                                style: context.styles.bodyLabel.copyWith(
+                                  fontWeight: FontWeight.w400,
+                                  height: 1.35,
+                                  fontSize: isMobile ? 11 : 12,
+                                  color: context.color.primaryText.withValues(alpha: 0.7),
+                                ),
+                              ),
+                              SizedBox(height: sectionGap),
+                              Text(l10n.feedbackCategoryLabel, style: context.styles.bodyLabel),
+                              SizedBox(height: labelGap),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final category in FeedbackCategory.values)
+                                    _FeedbackCategoryChip(
+                                      label: category.localize(l10n),
+                                      selected: state.category == category,
+                                      enabled: !readOnly,
+                                      onTap: () => context.read<FeedbackBloc>().add(
+                                            FeedbackEvent.categoryChanged(category),
+                                          ),
+                                    ),
+                                ],
+                              ),
+                              SizedBox(height: sectionGap),
+                              AppTextField(
+                                key: const ValueKey('feedback_name_field'),
+                                controller: _nameController,
+                                label: l10n.feedbackNameLabel,
+                                hint: l10n.feedbackNameHint,
+                                labelGap: labelGap,
+                                dense: true,
+                                readOnly: readOnly,
+                                enabled: !readOnly,
+                                textCapitalization: TextCapitalization.words,
+                                maxLength: FeedbackLimits.maxNameLength,
+                                errorText: nameError,
+                                onChanged: (value) => context.read<FeedbackBloc>().add(
+                                      FeedbackEvent.nameChanged(value),
+                                    ),
+                              ),
+                              SizedBox(height: fieldGap),
+                              AppTextField(
+                                key: const ValueKey('feedback_email_field'),
+                                controller: _emailController,
+                                label: l10n.feedbackEmailLabel,
+                                hint: l10n.feedbackEmailHint,
+                                labelGap: labelGap,
+                                dense: true,
+                                readOnly: readOnly,
+                                enabled: !readOnly,
+                                keyboardType: TextInputType.emailAddress,
+                                autofillHints: const [AutofillHints.email],
+                                maxLength: FeedbackLimits.maxEmailLength,
+                                errorText: emailError,
+                                onChanged: (value) => context.read<FeedbackBloc>().add(
+                                      FeedbackEvent.emailChanged(value),
+                                    ),
+                              ),
+                              SizedBox(height: fieldGap),
+                              AppTextField(
+                                key: const ValueKey('feedback_message_field'),
+                                controller: _messageController,
+                                label: l10n.feedbackMessageLabel,
+                                hint: l10n.feedbackMessageHint,
+                                labelGap: labelGap,
+                                readOnly: readOnly,
+                                enabled: !readOnly,
+                                minLines: isMobile ? 5 : 6,
+                                maxLines: 10,
+                                maxLength: FeedbackLimits.maxMessageLength,
+                                errorText: messageError,
+                                onChanged: (value) => context.read<FeedbackBloc>().add(
+                                      FeedbackEvent.messageChanged(value),
+                                    ),
+                              ),
+                              SizedBox(height: fieldGap),
+                              Text(l10n.feedbackAttachmentsLabel, style: context.styles.bodyLabel),
+                              SizedBox(height: labelGap),
+                              Wrap(
+                                spacing: 10,
+                                runSpacing: 10,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  for (final attachment in state.attachments)
+                                    _FeedbackAttachmentThumb(
+                                      attachment: attachment,
+                                      size: isMobile ? 72.0 : 88.0,
+                                      readOnly: readOnly,
+                                      onRemove: () => context.read<FeedbackBloc>().add(
+                                            FeedbackEvent.attachmentRemoved(attachment.id),
+                                          ),
+                                    ),
+                                  if (canAddImage)
+                                    _FeedbackAddImageButton(
+                                      label: l10n.feedbackAddImage,
+                                      isMobile: isMobile,
+                                      onTap: () => _pickImage(context),
+                                    ),
+                                ],
+                              ),
+                              if (attachmentsError != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  attachmentsError,
+                                  style: context.styles.bodyLabel.copyWith(
+                                    color: context.color.supportNavIcon,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 11,
+                                    height: 1.3,
+                                  ),
+                                ),
+                              ],
+                              SizedBox(height: sectionGap),
+                              if (formStatus != null) ...[
+                                Text(
+                                  formStatus,
+                                  style: context.styles.bodyLabel.copyWith(
+                                    color: formStatusIsError
+                                        ? context.color.supportNavIcon
+                                        : context.color.green,
+                                    fontWeight:
+                                        formStatusIsError ? FontWeight.w400 : FontWeight.w600,
+                                    fontSize: formStatusIsError ? 11 : null,
+                                    height: 1.35,
+                                  ),
+                                ),
+                                SizedBox(height: isMobile ? 8 : 10),
+                              ],
+                              ActionButton(
+                                icon: state.isSubmitting ? Icons.hourglass_top : Icons.send,
+                                label:
+                                    state.isSubmitting ? l10n.feedbackSending : l10n.feedbackSend,
+                                isEnabled: state.canSubmit,
+                                onTap: () => context.read<FeedbackBloc>().add(
+                                      const FeedbackEvent.submit(),
+                                    ),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: isMobile ? 12 : 16,
+                                  vertical: isMobile ? 10 : 12,
+                                ),
+                                fontSize: isMobile ? 12 : 13,
+                                iconSize: isMobile ? 16 : 18,
+                                borderRadius: 8,
+                              ),
+                              if (state.hasQueued && !state.isSubmitting) ...[
+                                SizedBox(height: isMobile ? 8 : 10),
+                                ActionButton(
+                                  icon: Icons.cloud_upload_outlined,
+                                  label: l10n.feedbackRetryQueued,
+                                  onTap: () => context.read<FeedbackBloc>().add(
+                                        const FeedbackEvent.retryQueued(),
+                                      ),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: isMobile ? 12 : 16,
+                                    vertical: isMobile ? 10 : 12,
+                                  ),
+                                  fontSize: isMobile ? 12 : 13,
+                                  iconSize: isMobile ? 16 : 18,
+                                  borderRadius: 8,
+                                  enabledColor: context.color.drawerBackground,
+                                ),
+                              ],
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-                ],
               ),
             ],
           ),

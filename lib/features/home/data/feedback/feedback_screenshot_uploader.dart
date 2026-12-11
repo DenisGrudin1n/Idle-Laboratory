@@ -1,15 +1,16 @@
 import 'package:http/http.dart' as http;
-import 'package:idle_laboratory/core/constants/feedback_endpoints.dart';
 import 'package:idle_laboratory/features/home/domain/exceptions/feedback_transport_exceptions.dart';
 import 'package:idle_laboratory/features/home/domain/models/feedback_attachment.dart';
+import 'package:idle_laboratory/features/home/domain/ports/feedback_endpoint_port.dart';
 import 'package:idle_laboratory/features/home/domain/ports/feedback_screenshot_upload_port.dart';
 import 'package:injectable/injectable.dart';
 
 /// Uploads feedback screenshots to a temporary public host; returns HTTPS URLs.
 @LazySingleton(as: FeedbackScreenshotUploadPort)
 class FeedbackScreenshotUploader implements FeedbackScreenshotUploadPort {
-  FeedbackScreenshotUploader(this._httpClient);
+  FeedbackScreenshotUploader(this._config, this._httpClient);
 
+  final FeedbackEndpointPort _config;
   final http.Client _httpClient;
 
   @override
@@ -22,10 +23,10 @@ class FeedbackScreenshotUploader implements FeedbackScreenshotUploadPort {
   }
 
   Future<String> uploadOne(FeedbackAttachment attachment) async {
-    final uri = Uri.parse(FeedbackEndpoints.screenshotUploadUrl);
+    final uri = Uri.parse(_config.screenshotUploadUrl);
     final request = http.MultipartRequest('POST', uri)
       ..fields['reqtype'] = 'fileupload'
-      ..fields['time'] = FeedbackEndpoints.screenshotRetention
+      ..fields['time'] = _config.screenshotRetention
       ..files.add(
         http.MultipartFile.fromBytes(
           'fileToUpload',

@@ -172,7 +172,7 @@ lib/features/home/
 
 **In-app tabs** (`MainNavigationTab`): cells, crafting, settings, statistics, achievements, **feedback**, support.
 
-**Beta feedback delivery:** set `--dart-define=FEEDBACK_FORM_URL=https://formspree.io/f/<id>` (or Make/n8n webhook). Enable Formspree’s Telegram Workflow for chat delivery — never ship bot tokens in the client. Free Formspree rejects binary uploads, so screenshots are uploaded to a temporary host first (default Litterbox; override with `FEEDBACK_SCREENSHOT_UPLOAD_URL`) and their HTTPS URLs are posted as form fields. If any screenshot fails to upload, the whole feedback submit is aborted. Layering: `FeedbackService` → `domain/ports` → `data/feedback` impls (same pattern for any future outbound HTTPS feature — do not invent a third tree).
+**Beta feedback delivery:** set `--dart-define=FEEDBACK_FORM_URL=https://formspree.io/f/<id>` (or Make/n8n webhook). Enable Formspree’s Telegram Workflow for chat delivery — never ship bot tokens in the client. Free Formspree rejects binary uploads, so screenshots are uploaded to a temporary host first (default Litterbox; override with `FEEDBACK_SCREENSHOT_UPLOAD_URL`) and their HTTPS URLs are posted as form fields. Screenshot host policy rejects abort the send without queuing; transient upload/network failures queue for Retry (same as form POST). Layering: `FeedbackService` → `domain/ports` → `data/feedback` impls (incl. gallery pick) — do not invent a third tree.
 
 ---
 
