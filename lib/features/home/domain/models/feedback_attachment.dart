@@ -1,8 +1,9 @@
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
 /// In-memory image attachment for the feedback form (not persisted).
 ///
 /// Equality is by [id] only so Freezed UI state does not deep-compare image bytes.
+@immutable
 class FeedbackAttachment {
   const FeedbackAttachment({
     required this.id,
