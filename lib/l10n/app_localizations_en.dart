@@ -24,6 +24,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scientificNotation => 'Scientific Notation';
 
   @override
+  String get settingsSectionAudio => 'Audio';
+
+  @override
+  String get settingsSectionGameplay => 'Gameplay';
+
+  @override
+  String get settingsSectionNotifications => 'Notifications';
+
+  @override
+  String get settingsSectionDebug => 'Debug';
+
+  @override
+  String get settingsBack => 'Back';
+
+  @override
+  String get settingsMusicVolume => 'Music';
+
+  @override
+  String get settingsSfxVolume => 'Sound effects';
+
+  @override
+  String get settingsVoiceVolume => 'Voice';
+
+  @override
+  String get settingsNotificationOfflineReady => 'Offline progress ready';
+
+  @override
+  String get settingsNotificationCraftFinished => 'Craft queue finished';
+
+  @override
+  String get settingsNotificationPrestigeAvailable => 'Prestige available';
+
+  @override
+  String get settingsNotificationStoryBeat => 'New story beat';
+
+  @override
+  String get settingsNotificationIdleReminder => 'Lab idle reminder';
+
+  @override
   String get on => 'ON';
 
   @override

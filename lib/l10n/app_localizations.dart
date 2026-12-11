@@ -121,6 +121,84 @@ abstract class AppLocalizations {
   /// **'Scientific Notation'**
   String get scientificNotation;
 
+  /// No description provided for @settingsSectionAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get settingsSectionAudio;
+
+  /// No description provided for @settingsSectionGameplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Gameplay'**
+  String get settingsSectionGameplay;
+
+  /// No description provided for @settingsSectionNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsSectionNotifications;
+
+  /// No description provided for @settingsSectionDebug.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug'**
+  String get settingsSectionDebug;
+
+  /// No description provided for @settingsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get settingsBack;
+
+  /// No description provided for @settingsMusicVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get settingsMusicVolume;
+
+  /// No description provided for @settingsSfxVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound effects'**
+  String get settingsSfxVolume;
+
+  /// No description provided for @settingsVoiceVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get settingsVoiceVolume;
+
+  /// No description provided for @settingsNotificationOfflineReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline progress ready'**
+  String get settingsNotificationOfflineReady;
+
+  /// No description provided for @settingsNotificationCraftFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Craft queue finished'**
+  String get settingsNotificationCraftFinished;
+
+  /// No description provided for @settingsNotificationPrestigeAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Prestige available'**
+  String get settingsNotificationPrestigeAvailable;
+
+  /// No description provided for @settingsNotificationStoryBeat.
+  ///
+  /// In en, this message translates to:
+  /// **'New story beat'**
+  String get settingsNotificationStoryBeat;
+
+  /// No description provided for @settingsNotificationIdleReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab idle reminder'**
+  String get settingsNotificationIdleReminder;
+
   /// No description provided for @on.
   ///
   /// In en, this message translates to:

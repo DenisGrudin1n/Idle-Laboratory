@@ -93,7 +93,17 @@ This folder contains documentation, prompts, and roadmap details for the AI assi
 - [x] **Persistence**: SharedPreferences blob (`statistics_state`); lifetime fields survive prestige; playtime flush on pause/save/dispose + adaptive display tick; wall-clock catch-up on resume; playtime keeps running while the process is alive (`inactive` / `paused` / `hidden`).
 
 ### 3. Settings Tab
-- [ ] **Configuration**: Placeholder for future settings (Audio, Notifications, Account management, etc.).
+- [x] **Sub-tabs UI**: Gameplay / Audio / Notifications (`TopNavigationBar` + `SettingsTab` in `NavigationBloc`); Debug probes live under Gameplay (`kDebugMode`).
+- [x] **Audio prefs**: Music / SFX / Voice volume sliders (`0…1`, mute at `0`); persisted blob `audio_settings`; `AudioService` stub for later playback.
+- [x] **Gameplay**: Scientific notation toggle (existing).
+- [ ] **Audio playback** (follow-up — assets + ports/adapters):
+  - Music: lab ambient loop; story themes (kind / greedy / ending)
+  - SFX: main-tab switch; cell interact/level-up by type family (ice, radiation, blood, heat, …); craft reaction loop; craft complete; achievement unlock; production accelerate (shared upgrade click or cell family)
+  - Voice: story dialogue VO — calm kind magician vs darker bloodstone magician
+  - Skip dedicated “send feedback” SFX
+- [ ] **Notifications** (local; OS wiring later): offline progress ready / cap; craft queue finished; prestige available; new story beat; lab idle reminder (default off); optional achievement push
+- [ ] **Other potential settings** (catalog): reduce motion / pause cell loops; confirm before prestige; auto-expand statistics rows; language; theme; haptics; keep screen on. **Out of v1:** account / cloud save.
+
 
 ### 4. Achievements System
 - [x] **UI (Steam-style)**: Achievements tab list — locked rows dimmed, unlocked normal; unlock date; curated global unlock % (1 decimal).

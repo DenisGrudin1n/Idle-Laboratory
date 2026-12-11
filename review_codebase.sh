@@ -113,7 +113,7 @@ case "$PHASE" in
     SOURCE_ROOTS=(
       lib/features/home/presentation/widgets/statistics
       lib/features/home/presentation/widgets/story
-      lib/features/home/presentation/widgets/settings_toggle.dart
+      lib/features/home/presentation/widgets/settings
     )
     ;;
   *)

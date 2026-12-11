@@ -17,7 +17,7 @@ import 'package:idle_laboratory/features/home/presentation/widgets/cells/cell_co
 import 'package:idle_laboratory/features/home/presentation/widgets/crafting/crafting_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/feedback/feedback_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/main_navigation_bar.dart';
-import 'package:idle_laboratory/features/home/presentation/widgets/settings_toggle.dart';
+import 'package:idle_laboratory/features/home/presentation/widgets/settings/settings_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/statistics/statistics_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/story/story_lore_flow.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/support/support_content.dart';
@@ -59,7 +59,7 @@ class _CellsScreenState extends State<CellsScreen> {
   Widget _buildContent(MainNavigationTab selectedTab) => switch (selectedTab) {
     MainNavigationTab.cells => const CellContent(),
     MainNavigationTab.crafting => const CraftingContent(),
-    MainNavigationTab.settings => const SettingsToggle(),
+    MainNavigationTab.settings => const SettingsContent(),
     MainNavigationTab.statistics => const StatisticsContent(),
     MainNavigationTab.achievements => const AchievementsContent(),
     MainNavigationTab.feedback => BlocProvider(

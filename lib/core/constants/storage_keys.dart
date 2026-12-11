@@ -6,6 +6,7 @@ class StorageKeys {
   static const prestigeCount = 'prestige_count';
 
   static const useScientificNotation = 'use_scientific_notation';
+  static const audioSettings = 'audio_settings';
 
   static const totalEnergy = 'total_energy';
   static const cellsData = 'cells_data';
