@@ -28,5 +28,7 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Idle Laboratory needs photo access so beta testers can attach screenshots to feedback.</string>
 </dict>
 </plist>

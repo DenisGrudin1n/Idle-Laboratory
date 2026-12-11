@@ -6,6 +6,7 @@ import 'package:idle_laboratory/core/enums/main_navigation_tab.dart';
 import 'package:idle_laboratory/core/helper/get_it_service_locator.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/feedback/feedback_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/support/support_bloc.dart';
@@ -13,6 +14,7 @@ import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_
 import 'package:idle_laboratory/features/home/presentation/widgets/achievements/achievements_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/cells/cell_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/crafting/crafting_content.dart';
+import 'package:idle_laboratory/features/home/presentation/widgets/feedback/feedback_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/main_navigation_bar.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/settings_toggle.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/statistics/statistics_content.dart';
@@ -59,6 +61,10 @@ class _CellsScreenState extends State<CellsScreen> {
     MainNavigationTab.settings => const SettingsToggle(),
     MainNavigationTab.statistics => const StatisticsContent(),
     MainNavigationTab.achievements => const AchievementsContent(),
+    MainNavigationTab.feedback => BlocProvider(
+      create: (_) => getIt<FeedbackBloc>(),
+      child: const FeedbackContent(),
+    ),
     MainNavigationTab.support => BlocProvider(
       create: (_) => getIt<SupportBloc>(),
       child: const SupportContent(),

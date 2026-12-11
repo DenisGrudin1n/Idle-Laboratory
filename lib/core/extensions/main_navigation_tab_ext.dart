@@ -9,6 +9,7 @@ extension MainNavigationTabExt on MainNavigationTab {
         MainNavigationTab.settings => Icons.settings,
         MainNavigationTab.statistics => Icons.bar_chart,
         MainNavigationTab.achievements => Icons.emoji_events,
+        MainNavigationTab.feedback => Icons.rate_review_outlined,
         MainNavigationTab.support => Icons.favorite,
       };
 
@@ -18,6 +19,7 @@ extension MainNavigationTabExt on MainNavigationTab {
         MainNavigationTab.settings => l10n.settings,
         MainNavigationTab.statistics => l10n.statistics,
         MainNavigationTab.achievements => l10n.achievements,
+        MainNavigationTab.feedback => l10n.feedback,
         MainNavigationTab.support => l10n.support,
       };
 }

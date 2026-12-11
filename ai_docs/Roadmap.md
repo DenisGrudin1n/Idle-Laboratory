@@ -123,10 +123,19 @@ This folder contains documentation, prompts, and roadmap details for the AI assi
 - [ ] **General UI/UX**: Continuous improvements to the "gaming" aesthetic across all tabs.
 
 ### 7. Monetization & Support
-- [x] **Tip jar (Ko-fi)**: Support main tab (after Achievements) — short thank-you copy + one-time tip CTA.
+- [x] **Tip jar (Ko-fi)**: Support main tab — short thank-you copy + one-time tip CTA.
 - [x] **Platform Integration**: `url_launcher` opens `SupportLinks.koFiUrl` (`https://ko-fi.com/denisgrudinin`) in an external browser.
+- Tab order when Feedback ships: … → Achievements → **Feedback** (§8) → Support.
 
-### 8. Offline Progress
+### 8. Closed beta in-app feedback
+Goal: friends on Android/iOS can send comments (+ optional screenshots) without a separate website. Keep the game local-first — feedback is a thin outbound `HTTPS` post, not a remote game DB / Firebase / Supabase / in-app admin.
+- [x] **Main tab**: dedicated **Feedback** tab in main navigation, placed **immediately before Support**.
+- [x] **UI**: form on that tab — free-text comment; category (bug / balance / UX / other); attach 1–3 gallery images; Send + success/failure + retry queued.
+- [x] **Auto-attach**: app version, build, platform, OS, device model (via `package_info_plus` / `device_info_plus`). Save file is **not** uploaded.
+- [x] **Delivery**: multipart POST to `FEEDBACK_FORM_URL` (`--dart-define`). Recommended: **Formspree** form + **Telegram Workflow** (bot token stays in Formspree, not the app). Alternatives: Forminit/Getform or a Make/n8n webhook → Telegram. Free Formspree rejects binary files — screenshots upload to a temp host first (Litterbox by default), then URLs go in form fields / message. Upload failure aborts the whole send (atomic).
+- [x] **UX extras**: in-memory queue on network failure + Retry; 45s cooldown; max 3 images / 2 MiB each; endpoint-not-configured message when `FEEDBACK_FORM_URL` is empty.
+
+### 9. Offline Progress
 - [ ] **Time Tracking**: Calculate the duration the user was away from the app.
 - [ ] **Reward Calculation**: Grant energy, cells, and production progress based on offline time.
 - [ ] **Constraints**: Implement a cap on offline progress (e.g., maximum 15 minutes) to encourage regular check-ins.

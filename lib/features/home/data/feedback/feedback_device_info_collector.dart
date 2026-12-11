@@ -1,0 +1,47 @@
+import 'dart:io';
+
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:idle_laboratory/features/home/domain/models/feedback_device_snapshot.dart';
+import 'package:injectable/injectable.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+
+/// Collects app/device metadata for feedback payloads (Flutter plugin bridge).
+@lazySingleton
+class FeedbackDeviceInfoCollector {
+  FeedbackDeviceInfoCollector();
+
+  final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
+
+  Future<FeedbackDeviceSnapshot> collect() async {
+    final package = await PackageInfo.fromPlatform();
+    final platform = Platform.operatingSystem;
+    var osVersion = Platform.operatingSystemVersion;
+    var deviceModel = 'unknown';
+
+    try {
+      if (Platform.isAndroid) {
+        final android = await _deviceInfo.androidInfo;
+        deviceModel = '${android.manufacturer} ${android.model}'.trim();
+        osVersion = 'Android ${android.version.release} (SDK ${android.version.sdkInt})';
+      } else if (Platform.isIOS) {
+        final ios = await _deviceInfo.iosInfo;
+        deviceModel = ios.utsname.machine;
+        osVersion = '${ios.systemName} ${ios.systemVersion}';
+      } else if (Platform.isMacOS) {
+        final mac = await _deviceInfo.macOsInfo;
+        deviceModel = mac.model;
+        osVersion = 'macOS ${mac.osRelease}';
+      }
+    } on Object {
+      // Keep Platform fallbacks if plugin read fails.
+    }
+
+    return FeedbackDeviceSnapshot(
+      appVersion: package.version,
+      buildNumber: package.buildNumber,
+      platform: platform,
+      osVersion: osVersion,
+      deviceModel: deviceModel,
+    );
+  }
+}

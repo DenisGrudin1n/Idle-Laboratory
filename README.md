@@ -163,11 +163,13 @@ lib/features/home/
     └── controllers/           # Tutorial coach-mark flow
 ```
 
-**Main services:** `EnergyService`, `CellsService`, `PrestigeService`, `StatisticsService`, `StorageService`, `StoryLoreService`, `AppLifecycleService`.
+**Main services:** `EnergyService`, `CellsService`, `PrestigeService`, `StatisticsService`, `StorageService`, `StoryLoreService`, `AppLifecycleService`, `FeedbackService`.
 
-**Main BLoCs:** `AppLayoutBloc`, `NavigationBloc`, `EnergyBloc`, `CellsBloc`, `PrestigeBloc`, `CraftingBloc`, `StorageBloc`, `StatisticsBloc`, `StoryLoreBloc`, `SettingsBloc`, `AchievementsBloc`, `AchievementToastQueueBloc`, `StorageBadgeBloc`, `SupportBloc`.
+**Main BLoCs:** `AppLayoutBloc`, `NavigationBloc`, `EnergyBloc`, `CellsBloc`, `PrestigeBloc`, `CraftingBloc`, `StorageBloc`, `StatisticsBloc`, `StoryLoreBloc`, `SettingsBloc`, `AchievementsBloc`, `AchievementToastQueueBloc`, `StorageBadgeBloc`, `FeedbackBloc`, `SupportBloc`.
 
-**In-app tabs** (`MainNavigationTab`): cells, crafting, settings, statistics, achievements, support. Planned: **Feedback** main tab immediately before Support (see Roadmap §8 Closed beta in-app feedback).
+**In-app tabs** (`MainNavigationTab`): cells, crafting, settings, statistics, achievements, **feedback**, support.
+
+**Beta feedback delivery:** set `--dart-define=FEEDBACK_FORM_URL=https://formspree.io/f/<id>` (or Make/n8n webhook). Enable Formspree’s Telegram Workflow for chat delivery — never ship bot tokens in the client. Free Formspree rejects binary uploads, so screenshots are uploaded to a temporary host first (default Litterbox; override with `FEEDBACK_SCREENSHOT_UPLOAD_URL`) and their HTTPS URLs are posted as form fields. If any screenshot fails to upload, the whole feedback submit is aborted.
 
 ---
 

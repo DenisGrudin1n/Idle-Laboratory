@@ -439,6 +439,198 @@ abstract class AppLocalizations {
   /// **'Couldn’t open Ko-fi. Check your connection and try again.'**
   String get supportOpenFailed;
 
+  /// No description provided for @feedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get feedback;
+
+  /// No description provided for @feedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send beta feedback'**
+  String get feedbackTitle;
+
+  /// No description provided for @feedbackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Found a bug, awkward UX, or balance oddity? Send a note (and optional screenshots). It goes to the developer — no account required.'**
+  String get feedbackBody;
+
+  /// No description provided for @feedbackPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We attach app version, platform, OS, and device model. Name, email, and screenshots are optional. Your save is not uploaded.'**
+  String get feedbackPrivacyNote;
+
+  /// No description provided for @feedbackCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get feedbackCategoryLabel;
+
+  /// No description provided for @feedbackCategoryBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug'**
+  String get feedbackCategoryBug;
+
+  /// No description provided for @feedbackCategoryBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get feedbackCategoryBalance;
+
+  /// No description provided for @feedbackCategoryUx.
+  ///
+  /// In en, this message translates to:
+  /// **'UX'**
+  String get feedbackCategoryUx;
+
+  /// No description provided for @feedbackCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get feedbackCategoryOther;
+
+  /// No description provided for @feedbackNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get feedbackNameLabel;
+
+  /// No description provided for @feedbackNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How should we call you?'**
+  String get feedbackNameHint;
+
+  /// No description provided for @feedbackEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get feedbackEmailLabel;
+
+  /// No description provided for @feedbackEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only if you want a reply'**
+  String get feedbackEmailHint;
+
+  /// No description provided for @feedbackMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get feedbackMessageLabel;
+
+  /// No description provided for @feedbackMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened? Steps to reproduce help a lot.'**
+  String get feedbackMessageHint;
+
+  /// No description provided for @feedbackNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is too long.'**
+  String get feedbackNameTooLong;
+
+  /// No description provided for @feedbackEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email, or leave it blank.'**
+  String get feedbackEmailInvalid;
+
+  /// No description provided for @feedbackAttachmentsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshots (optional, up to 3)'**
+  String get feedbackAttachmentsLabel;
+
+  /// No description provided for @feedbackAddImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add image'**
+  String get feedbackAddImage;
+
+  /// No description provided for @feedbackSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get feedbackSend;
+
+  /// No description provided for @feedbackSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get feedbackSending;
+
+  /// No description provided for @feedbackSendSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks — feedback sent.'**
+  String get feedbackSendSuccess;
+
+  /// No description provided for @feedbackSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t send feedback. Check your connection and try again.'**
+  String get feedbackSendFailed;
+
+  /// No description provided for @feedbackSendFailedQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t send right now. Your message is queued — tap Retry when you’re online.'**
+  String get feedbackSendFailedQueued;
+
+  /// No description provided for @feedbackRetryQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry queued send'**
+  String get feedbackRetryQueued;
+
+  /// No description provided for @feedbackNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback endpoint isn’t configured for this build (FEEDBACK_FORM_URL).'**
+  String get feedbackNotConfigured;
+
+  /// No description provided for @feedbackMessageTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write a bit more detail (at least a short sentence).'**
+  String get feedbackMessageTooShort;
+
+  /// No description provided for @feedbackMessageTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Message is too long — try shortening it.'**
+  String get feedbackMessageTooLong;
+
+  /// No description provided for @feedbackTooManyAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'You can attach up to 3 images.'**
+  String get feedbackTooManyAttachments;
+
+  /// No description provided for @feedbackAttachmentTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That image is too large (max 2 MB each).'**
+  String get feedbackAttachmentTooLarge;
+
+  /// No description provided for @feedbackAttachmentUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t upload screenshots, so nothing was sent. Check your connection and try again.'**
+  String get feedbackAttachmentUploadFailed;
+
+  /// No description provided for @feedbackCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a moment before sending again.'**
+  String get feedbackCooldown;
+
   /// No description provided for @energyCells.
   ///
   /// In en, this message translates to:
@@ -1104,6 +1296,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debug: Trigger Test Achievement'**
   String get debugTriggerTestAchievement;
+
+  /// No description provided for @debugTriggerFeedbackToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug: Trigger Feedback Toast'**
+  String get debugTriggerFeedbackToast;
 
   /// No description provided for @debugStoryBeatDarkMatterUnlock.
   ///

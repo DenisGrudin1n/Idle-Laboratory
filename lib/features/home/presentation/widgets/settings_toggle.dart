@@ -8,6 +8,7 @@ import 'package:idle_laboratory/core/extensions/build_context_ext.dart';
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/achievements/achievements_bloc.dart';
+import 'package:idle_laboratory/features/home/presentation/blocs/feedback/toast/feedback_toast_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/settings/settings_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 
@@ -90,6 +91,8 @@ class SettingsToggle extends StatelessWidget {
                     const _DebugCraftBloodstoneTile(),
                     const Divider(height: 1),
                     const _DebugTriggerTestAchievementTile(),
+                    const Divider(height: 1),
+                    const _DebugTriggerFeedbackToastTile(),
                   ],
                 ),
               ),
@@ -152,6 +155,26 @@ class _DebugTriggerTestAchievementTile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Text(context.l10n.debugTriggerTestAchievement, style: context.styles.bodyLabel),
+        ),
+      ),
+    );
+  }
+}
+
+class _DebugTriggerFeedbackToastTile extends StatelessWidget {
+  const _DebugTriggerFeedbackToastTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => context.read<FeedbackToastBloc>().add(
+          FeedbackToastEvent.enqueue(context.l10n.feedbackSendSuccess),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Text(context.l10n.debugTriggerFeedbackToast, style: context.styles.bodyLabel),
         ),
       ),
     );
