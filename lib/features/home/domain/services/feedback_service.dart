@@ -18,18 +18,23 @@ class FeedbackService {
     this._submitPort,
     this._deviceInfo,
     this._endpointConfig,
-    this._screenshotUploader,
-  );
+    this._screenshotUploader, {
+    DateTime Function()? clock,
+  }) : _now = clock ?? DateTime.now;
 
   final FeedbackSubmitPort _submitPort;
   final FeedbackDeviceInfoPort _deviceInfo;
   final FeedbackEndpointPort _endpointConfig;
   final FeedbackScreenshotUploadPort _screenshotUploader;
+  final DateTime Function() _now;
 
   DateTime? _lastSubmitAt;
   _QueuedFeedback? _queued;
 
-  bool get hasQueued => _queued != null;
+  bool get hasQueued {
+    _expireQueueIfNeeded();
+    return _queued != null;
+  }
 
   /// Collects every current validation problem (field + form). Empty = ok to send.
   List<FeedbackValidationError> validate({
@@ -51,7 +56,7 @@ class FeedbackService {
     );
 
     if (!ignoreCooldown && _lastSubmitAt != null) {
-      final elapsed = DateTime.now().difference(_lastSubmitAt!);
+      final elapsed = _now().difference(_lastSubmitAt!);
       if (elapsed < FeedbackLimits.submitCooldown) {
         errors.add(FeedbackValidationError.cooldown);
       }
@@ -84,12 +89,13 @@ class FeedbackService {
       email: email.trim(),
       category: category,
       attachments: List<FeedbackAttachment>.unmodifiable(attachments),
+      queuedAt: _now(),
     );
 
     try {
       await _send(payload);
       _queued = null;
-      _lastSubmitAt = DateTime.now();
+      _lastSubmitAt = _now();
     } on FeedbackValidationException {
       rethrow;
     } on FeedbackSubmitException {
@@ -100,8 +106,10 @@ class FeedbackService {
     }
   }
 
-  /// Retries the last failed submission (if any). Returns `false` when nothing queued.
+  /// Retries the last failed submission (if any). Returns `false` when nothing queued
+  /// (including after [FeedbackLimits.queueTtl] expiry).
   Future<bool> flushQueue() async {
+    _expireQueueIfNeeded();
     final queued = _queued;
     if (queued == null) return false;
 
@@ -116,8 +124,16 @@ class FeedbackService {
 
     await _send(queued);
     _queued = null;
-    _lastSubmitAt = DateTime.now();
+    _lastSubmitAt = _now();
     return true;
+  }
+
+  void _expireQueueIfNeeded() {
+    final queued = _queued;
+    if (queued == null) return;
+    if (_now().difference(queued.queuedAt) >= FeedbackLimits.queueTtl) {
+      _queued = null;
+    }
   }
 
   Future<void> _send(_QueuedFeedback payload) async {
@@ -156,6 +172,7 @@ class _QueuedFeedback {
     required this.email,
     required this.category,
     required this.attachments,
+    required this.queuedAt,
   });
 
   final String message;
@@ -163,4 +180,5 @@ class _QueuedFeedback {
   final String email;
   final FeedbackCategory category;
   final List<FeedbackAttachment> attachments;
+  final DateTime queuedAt;
 }

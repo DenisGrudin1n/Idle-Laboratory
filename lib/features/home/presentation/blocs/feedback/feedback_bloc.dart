@@ -120,10 +120,17 @@ class FeedbackBloc extends Bloc<FeedbackEvent, FeedbackState> {
   }
 
   Future<void> _onRetryQueued(_RetryQueued event, Emitter<FeedbackState> emit) async {
-    if (!_feedbackService.hasQueued) return;
+    if (!_feedbackService.hasQueued) {
+      emit(state.copyWith(hasQueued: false, isSubmitting: false));
+      return;
+    }
     emit(_withClearedStatus(state).copyWith(isSubmitting: true, showValidation: true));
     try {
-      await _feedbackService.flushQueue();
+      final flushed = await _feedbackService.flushQueue();
+      if (!flushed) {
+        emit(state.copyWith(isSubmitting: false, hasQueued: false));
+        return;
+      }
       emit(const FeedbackState(didSucceed: true));
     } on FeedbackValidationException catch (error) {
       emit(

@@ -233,4 +233,41 @@ void main() {
       'https://litter.catbox.moe/c.png',
     ]);
   });
+
+  test('queued payload expires after queueTtl', () async {
+    var now = DateTime.utc(2026, 1, 1, 12);
+    final timed = FeedbackService(
+      submitPort,
+      deviceInfo,
+      _FakeEndpointPort(configured: true),
+      uploader,
+      clock: () => now,
+    );
+    when(
+      () => submitPort.submit(
+        message: any(named: 'message'),
+        name: any(named: 'name'),
+        email: any(named: 'email'),
+        category: any(named: 'category'),
+        device: any(named: 'device'),
+        screenshotUrls: any(named: 'screenshotUrls'),
+      ),
+    ).thenThrow(Exception('network down'));
+
+    await expectLater(
+      () => timed.submit(
+        message: 'Something broke in crafting.',
+        name: '',
+        email: '',
+        category: FeedbackCategory.bug,
+        attachments: const [],
+      ),
+      throwsA(isA<Exception>()),
+    );
+    expect(timed.hasQueued, isTrue);
+
+    now = now.add(FeedbackLimits.queueTtl);
+    expect(timed.hasQueued, isFalse);
+    expect(await timed.flushQueue(), isFalse);
+  });
 }

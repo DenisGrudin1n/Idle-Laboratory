@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import 'package:idle_laboratory/core/extensions/feedback_validation_error_ext.da
 import 'package:idle_laboratory/core/theme/theme_ext.dart';
 import 'package:idle_laboratory/core/widgets/action_button.dart';
 import 'package:idle_laboratory/core/widgets/app_scrollbar.dart';
+import 'package:idle_laboratory/core/widgets/app_text_field.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
 import 'package:idle_laboratory/features/home/domain/models/feedback_attachment.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/feedback/feedback_bloc.dart';
@@ -46,105 +48,6 @@ class _FeedbackContentState extends State<FeedbackContent> {
     _nameController.dispose();
     _emailController.dispose();
     super.dispose();
-  }
-
-  InputDecoration _fieldDecoration(
-    BuildContext context, {
-    required String hint,
-    bool dense = false,
-    bool hasError = false,
-  }) {
-    final color = context.color;
-    final radius = BorderRadius.circular(8);
-    final borderSide = BorderSide(
-      color: hasError
-          ? color.supportNavIcon.withValues(alpha: 0.7)
-          : color.primary.withValues(alpha: 0.22),
-    );
-    final focusedSide = BorderSide(
-      color: hasError ? color.supportNavIcon : color.primary.withValues(alpha: 0.7),
-      width: 1.5,
-    );
-
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: context.styles.bodyLabel.copyWith(
-        fontWeight: FontWeight.w400,
-        color: color.primaryText.withValues(alpha: 0.45),
-      ),
-      // Counter + error rendered in [_fieldFooter] so they sit tight under the box.
-      counterText: '',
-      filled: true,
-      fillColor: color.background.withValues(alpha: 0.55),
-      isDense: dense,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: dense ? 12 : 14,
-      ),
-      border: OutlineInputBorder(borderRadius: radius, borderSide: borderSide),
-      enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: borderSide),
-      disabledBorder: OutlineInputBorder(
-        borderRadius: radius,
-        borderSide: BorderSide(color: color.primary.withValues(alpha: 0.12)),
-      ),
-      focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: focusedSide),
-    );
-  }
-
-  Widget _fieldFooter({
-    required BuildContext context,
-    required int currentLength,
-    required int maxLength,
-    String? errorText,
-  }) {
-    final color = context.color;
-    return Padding(
-      padding: const EdgeInsets.only(top: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (errorText != null)
-            Expanded(child: _FieldErrorText(errorText))
-          else
-            const Spacer(),
-          Text(
-            '$currentLength/$maxLength',
-            style: context.styles.bodyLabel.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w400,
-              color: color.primaryText.withValues(alpha: 0.55),
-              height: 1.15,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  TextStyle _fieldTextStyle(BuildContext context) {
-    return context.styles.bodyLabel.copyWith(
-      fontWeight: FontWeight.w400,
-      color: context.color.titleText,
-      height: 1.35,
-    );
-  }
-
-  Widget _labeledField({
-    required BuildContext context,
-    required String label,
-    required double labelGap,
-    required Widget field,
-    Widget? footer,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(label, style: context.styles.bodyLabel),
-        SizedBox(height: labelGap),
-        field,
-        if (footer != null) footer,
-      ],
-    );
   }
 
   String? _errorFor(
@@ -188,8 +91,14 @@ class _FeedbackContentState extends State<FeedbackContent> {
           ),
         ),
       );
-    } on Object {
-      // Picker cancelled / platform denied — stay quiet; no crash.
+    } on Object catch (error, stackTrace) {
+      // Picker cancelled / platform denied — stay quiet in UI; log for TestFlight.
+      developer.log(
+        'image picker failed',
+        name: 'idle_laboratory.feedback',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 
@@ -236,11 +145,9 @@ class _FeedbackContentState extends State<FeedbackContent> {
           child: CustomScrollView(
             controller: _scrollController,
             slivers: [
-              SliverPadding(
-                padding: EdgeInsets.zero,
-                sliver: SliverList.list(
-                  children: [
-                    SectionCard(
+              SliverList.list(
+                children: [
+                  SectionCard(
                       padding: EdgeInsets.all(padding),
                       child: BlocConsumer<FeedbackBloc, FeedbackState>(
                         listenWhen: (previous, current) =>
@@ -314,107 +221,56 @@ class _FeedbackContentState extends State<FeedbackContent> {
                           ],
                         ),
                         SizedBox(height: sectionGap),
-                        _labeledField(
-                          context: context,
+                        AppTextField(
+                          key: const ValueKey('feedback_name_field'),
+                          controller: _nameController,
                           label: l10n.feedbackNameLabel,
+                          hint: l10n.feedbackNameHint,
                           labelGap: labelGap,
-                          field: TextField(
-                            key: const ValueKey('feedback_name_field'),
-                            controller: _nameController,
-                            readOnly: readOnly,
-                            enabled: !readOnly,
-                            textCapitalization: TextCapitalization.words,
-                            maxLength: FeedbackLimits.maxNameLength,
-                            cursorColor: context.color.titleText,
-                            onChanged: (value) => context.read<FeedbackBloc>().add(
-                                  FeedbackEvent.nameChanged(value),
-                                ),
-                            style: _fieldTextStyle(context),
-                            decoration: _fieldDecoration(
-                              context,
-                              hint: l10n.feedbackNameHint,
-                              dense: true,
-                              hasError: nameError != null,
-                            ),
-                          ),
-                          footer: ListenableBuilder(
-                            listenable: _nameController,
-                            builder: (context, _) => _fieldFooter(
-                              context: context,
-                              currentLength: _nameController.text.length,
-                              maxLength: FeedbackLimits.maxNameLength,
-                              errorText: nameError,
-                            ),
-                          ),
+                          dense: true,
+                          readOnly: readOnly,
+                          enabled: !readOnly,
+                          textCapitalization: TextCapitalization.words,
+                          maxLength: FeedbackLimits.maxNameLength,
+                          errorText: nameError,
+                          onChanged: (value) => context.read<FeedbackBloc>().add(
+                                FeedbackEvent.nameChanged(value),
+                              ),
                         ),
                         SizedBox(height: fieldGap),
-                        _labeledField(
-                          context: context,
+                        AppTextField(
+                          key: const ValueKey('feedback_email_field'),
+                          controller: _emailController,
                           label: l10n.feedbackEmailLabel,
+                          hint: l10n.feedbackEmailHint,
                           labelGap: labelGap,
-                          field: TextField(
-                            key: const ValueKey('feedback_email_field'),
-                            controller: _emailController,
-                            readOnly: readOnly,
-                            enabled: !readOnly,
-                            keyboardType: TextInputType.emailAddress,
-                            autofillHints: const [AutofillHints.email],
-                            maxLength: FeedbackLimits.maxEmailLength,
-                            cursorColor: context.color.titleText,
-                            onChanged: (value) => context.read<FeedbackBloc>().add(
-                                  FeedbackEvent.emailChanged(value),
-                                ),
-                            style: _fieldTextStyle(context),
-                            decoration: _fieldDecoration(
-                              context,
-                              hint: l10n.feedbackEmailHint,
-                              dense: true,
-                              hasError: emailError != null,
-                            ),
-                          ),
-                          footer: ListenableBuilder(
-                            listenable: _emailController,
-                            builder: (context, _) => _fieldFooter(
-                              context: context,
-                              currentLength: _emailController.text.length,
-                              maxLength: FeedbackLimits.maxEmailLength,
-                              errorText: emailError,
-                            ),
-                          ),
+                          dense: true,
+                          readOnly: readOnly,
+                          enabled: !readOnly,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          maxLength: FeedbackLimits.maxEmailLength,
+                          errorText: emailError,
+                          onChanged: (value) => context.read<FeedbackBloc>().add(
+                                FeedbackEvent.emailChanged(value),
+                              ),
                         ),
                         SizedBox(height: fieldGap),
-                        _labeledField(
-                          context: context,
+                        AppTextField(
+                          key: const ValueKey('feedback_message_field'),
+                          controller: _messageController,
                           label: l10n.feedbackMessageLabel,
+                          hint: l10n.feedbackMessageHint,
                           labelGap: labelGap,
-                          field: TextField(
-                            key: const ValueKey('feedback_message_field'),
-                            controller: _messageController,
-                            readOnly: readOnly,
-                            enabled: !readOnly,
-                            minLines: isMobile ? 5 : 6,
-                            maxLines: 10,
-                            maxLength: FeedbackLimits.maxMessageLength,
-                            cursorColor: context.color.titleText,
-                            onChanged: (value) => context.read<FeedbackBloc>().add(
-                                  FeedbackEvent.messageChanged(value),
-                                ),
-                            style: _fieldTextStyle(context),
-                            decoration: _fieldDecoration(
-                              context,
-                              hint: l10n.feedbackMessageHint,
-                              hasError: messageError != null,
-                            ),
-                          ),
-                          footer: ListenableBuilder(
-                            listenable: _messageController,
-                            builder: (context, _) => _fieldFooter(
-                              context: context,
-                              currentLength: _messageController.text.length,
-                              maxLength: FeedbackLimits.maxMessageLength,
-                              errorText: messageError,
-                            ),
-                          ),
+                          readOnly: readOnly,
+                          enabled: !readOnly,
+                          minLines: isMobile ? 5 : 6,
+                          maxLines: 10,
+                          maxLength: FeedbackLimits.maxMessageLength,
+                          errorText: messageError,
+                          onChanged: (value) => context.read<FeedbackBloc>().add(
+                                FeedbackEvent.messageChanged(value),
+                              ),
                         ),
                         SizedBox(height: fieldGap),
                         Text(l10n.feedbackAttachmentsLabel, style: context.styles.bodyLabel),
@@ -443,7 +299,15 @@ class _FeedbackContentState extends State<FeedbackContent> {
                         ),
                         if (attachmentsError != null) ...[
                           const SizedBox(height: 2),
-                          _FieldErrorText(attachmentsError),
+                          Text(
+                            attachmentsError,
+                            style: context.styles.bodyLabel.copyWith(
+                              color: context.color.supportNavIcon,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 11,
+                              height: 1.3,
+                            ),
+                          ),
                         ],
                         SizedBox(height: sectionGap),
                         if (formStatus != null) ...[
@@ -498,32 +362,12 @@ class _FeedbackContentState extends State<FeedbackContent> {
                   },
                 ),
               ),
-                  ],
-                ),
+                ],
               ),
             ],
           ),
         );
       },
-    );
-  }
-}
-
-class _FieldErrorText extends StatelessWidget {
-  const _FieldErrorText(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: context.styles.bodyLabel.copyWith(
-        color: context.color.supportNavIcon,
-        fontWeight: FontWeight.w400,
-        fontSize: 11,
-        height: 1.3,
-      ),
     );
   }
 }

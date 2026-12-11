@@ -9,6 +9,9 @@ abstract final class FeedbackLimits {
   static const maxEmailLength = 120;
   static const submitCooldown = Duration(seconds: 45);
 
+  /// Drop in-memory retry payloads (incl. screenshot bytes) after this age.
+  static const queueTtl = Duration(minutes: 15);
+
   /// Lightweight check when the optional email field is non-empty.
   static final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 }

@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
@@ -34,8 +35,14 @@ class FeedbackDeviceInfoCollector implements FeedbackDeviceInfoPort {
         deviceModel = mac.model;
         osVersion = 'macOS ${mac.osRelease}';
       }
-    } on Object {
+    } on Object catch (error, stackTrace) {
       // Keep Platform fallbacks if plugin read fails.
+      developer.log(
+        'device info plugin failed; using Platform fallbacks',
+        name: 'idle_laboratory.feedback',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
 
     return FeedbackDeviceSnapshot(

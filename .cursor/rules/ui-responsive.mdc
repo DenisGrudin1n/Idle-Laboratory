@@ -22,7 +22,7 @@ BlocSelector<AppLayoutBloc, AppLayoutState, AppVersionEnum>(
 
 ## Shared chrome
 
-Prefer `lib/core/widgets/`: `SectionCard`, `AppBorderContainer`, `AppDivider`, `AppScrollbar`, `InfoRow`, `ActionButton`, `AmountTextField`, `AppDialog`, `ProgressBarWidget`.
+Prefer `lib/core/widgets/`: `SectionCard`, `AppBorderContainer`, `AppDivider`, `AppScrollbar`, `InfoRow`, `ActionButton`, `AmountTextField`, `AppTextField`, `AppDialog`, `ProgressBarWidget`.
 
 ## Localisation
 
