@@ -11,6 +11,7 @@ import 'package:idle_laboratory/features/home/presentation/blocs/feedback/feedba
 import 'package:idle_laboratory/features/home/presentation/blocs/navigation/navigation_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/support/support_bloc.dart';
+import 'package:idle_laboratory/features/home/presentation/controllers/story_lore_controller.dart';
 import 'package:idle_laboratory/features/home/presentation/controllers/tutorial_controller.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/achievements/achievements_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/cells/cell_content.dart';
@@ -19,7 +20,6 @@ import 'package:idle_laboratory/features/home/presentation/widgets/feedback/feed
 import 'package:idle_laboratory/features/home/presentation/widgets/main_navigation_bar.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/settings/settings_content.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/statistics/statistics_content.dart';
-import 'package:idle_laboratory/features/home/presentation/widgets/story/story_lore_flow.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/support/support_content.dart';
 
 class CellsScreen extends StatefulWidget {
@@ -50,7 +50,7 @@ class _CellsScreenState extends State<CellsScreen> {
 
     _onboardingInFlight = true;
     try {
-      await playPrologueThenTutorial(context);
+      await StoryLoreController.playPrologueThenTutorial(context);
     } finally {
       _onboardingInFlight = false;
     }
@@ -96,7 +96,7 @@ class _CellsScreenState extends State<CellsScreen> {
             final beat = state.pendingBeat!;
             WidgetsBinding.instance.addPostFrameCallback((_) async {
               if (!context.mounted) return;
-              await playStoryLoreBeat(context, beat);
+              await StoryLoreController.playBeat(context, beat);
               if (!context.mounted) return;
               context.read<StoryLoreBloc>().add(const StoryLoreEvent.beatDismissed());
             });
@@ -107,7 +107,7 @@ class _CellsScreenState extends State<CellsScreen> {
           listener: (context, state) {
             WidgetsBinding.instance.addPostFrameCallback((_) async {
               if (!context.mounted) return;
-              await playStoryEndingSequence(context);
+              await StoryLoreController.playEndingSequence(context);
               if (!context.mounted) return;
               context.read<StoryLoreBloc>().add(const StoryLoreEvent.endingSequenceCompleted());
               context.read<AchievementsBloc>().add(const AchievementsEvent.endingSequenceCompleted());

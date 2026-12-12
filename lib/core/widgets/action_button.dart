@@ -11,6 +11,7 @@ class ActionButton extends StatelessWidget {
     this.disabledColor,
     this.enabledTextColor,
     this.disabledTextColor,
+    this.borderColor,
     this.iconSize,
     this.fontSize,
     this.padding,
@@ -29,6 +30,7 @@ class ActionButton extends StatelessWidget {
   final Color? disabledColor;
   final Color? enabledTextColor;
   final Color? disabledTextColor;
+  final Color? borderColor;
   final double? iconSize;
   final double? fontSize;
   final double? borderRadius;
@@ -44,6 +46,7 @@ class ActionButton extends StatelessWidget {
     final foregroundColor = isEnabled
         ? (enabledTextColor ?? Colors.white)
         : (disabledTextColor ?? context.color.primaryText.withValues(alpha: 0.5));
+    final outlineColor = borderColor ?? backgroundColor;
     final radius = borderRadius ?? 8.0;
 
     return Material(
@@ -57,7 +60,7 @@ class ActionButton extends StatelessWidget {
             color: backgroundColor,
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(
-              color: backgroundColor,
+              color: outlineColor,
               width: borderWidth ?? 1.5,
             ),
           ),

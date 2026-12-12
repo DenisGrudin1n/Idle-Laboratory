@@ -7,6 +7,7 @@ environment:
   sdk: ^3.9.2
 
 dependencies:
+  audio_session: ^0.2.4
   bloc: ^9.2.0
   cupertino_icons: ^1.0.8
   decimal: ^3.2.4
@@ -27,6 +28,7 @@ dependencies:
   injectable: ^2.6.0
   intl: ^0.20.2
   json_annotation: ^4.10.0
+  just_audio: ^0.10.6
   meta: ^1.16.0
   # Keep aligned with device_info_plus 12.3 (win32 ^5); 10.x pulls win32 ^6.
   package_info_plus: 9.0.1
@@ -55,6 +57,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/materials/
+    - assets/audio/
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

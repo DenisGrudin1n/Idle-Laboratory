@@ -3,6 +3,8 @@ class PersistenceLabels {
   const PersistenceLabels._();
 
   static const lifecycleFlush = 'lifecycle flush';
+  static const audioPause = 'audio pause';
+  static const audioResume = 'audio resume';
 
   static const energyAutosave = 'energy autosave';
   static const energyReset = 'energy reset save';

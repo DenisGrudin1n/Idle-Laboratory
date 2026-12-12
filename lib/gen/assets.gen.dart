@@ -11,6 +11,28 @@
 
 import 'package:flutter/widgets.dart';
 
+class $AssetsAudioGen {
+  const $AssetsAudioGen();
+
+  /// File path: assets/audio/endgame.m4a
+  String get endgame => 'assets/audio/endgame.m4a';
+
+  /// File path: assets/audio/intro.m4a
+  String get intro => 'assets/audio/intro.m4a';
+
+  /// File path: assets/audio/main1.m4a
+  String get main1 => 'assets/audio/main1.m4a';
+
+  /// File path: assets/audio/main2.m4a
+  String get main2 => 'assets/audio/main2.m4a';
+
+  /// File path: assets/audio/midgame.m4a
+  String get midgame => 'assets/audio/midgame.m4a';
+
+  /// List of all assets
+  List<String> get values => [endgame, intro, main1, main2, midgame];
+}
+
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
@@ -168,6 +190,7 @@ class $AssetsImagesMaterialsGen {
 class Assets {
   const Assets._();
 
+  static const $AssetsAudioGen audio = $AssetsAudioGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
 }
 

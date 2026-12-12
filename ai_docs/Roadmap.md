@@ -93,11 +93,11 @@ This folder contains documentation, prompts, and roadmap details for the AI assi
 - [x] **Persistence**: SharedPreferences blob (`statistics_state`); lifetime fields survive prestige; playtime flush on pause/save/dispose + adaptive display tick; wall-clock catch-up on resume; playtime keeps running while the process is alive (`inactive` / `paused` / `hidden`).
 
 ### 3. Settings Tab
-- [x] **Sub-tabs UI**: Gameplay / Audio / Notifications (`TopNavigationBar` + `SettingsTab` in `NavigationBloc`); Debug probes live under Gameplay (`kDebugMode`).
-- [x] **Audio prefs**: Music / SFX / Voice volume sliders (`0…1`, mute at `0`); persisted blob `audio_settings`; `AudioService` stub for later playback.
+- [x] **Settings hub UI**: vertical section buttons → drill-down (Gameplay / Audio / Notifications / Debug); re-tap Settings in main nav returns to hub.
+- [x] **Audio prefs**: Music / SFX / Voice volume sliders (`0…1`, mute at `0`); Chill / Focus main BGM tabs (default Chill = `main1`); persisted blob `audio_settings`.
 - [x] **Gameplay**: Scientific notation toggle (existing).
-- [ ] **Audio playback** (follow-up — assets + ports/adapters):
-  - Music: lab ambient loop; story themes (kind / greedy / ending)
+- [x] **Audio playback (music)**: `AudioPlaybackPort` + `just_audio` adapter; ambient loop from selected main theme; story cues `intro` / `midgame` / `endgame` during lore flows; music volume wired; pause/resume on lifecycle.
+- [ ] **Audio playback (SFX / Voice — follow-up)**:
   - SFX: main-tab switch; cell interact/level-up by type family (ice, radiation, blood, heat, …); craft reaction loop; craft complete; achievement unlock; production accelerate (shared upgrade click or cell family)
   - Voice: story dialogue VO — calm kind magician vs darker bloodstone magician
   - Skip dedicated “send feedback” SFX

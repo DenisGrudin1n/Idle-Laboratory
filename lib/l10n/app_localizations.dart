@@ -151,6 +151,30 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get settingsBack;
 
+  /// No description provided for @settingsMusicThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Main theme'**
+  String get settingsMusicThemeTitle;
+
+  /// No description provided for @settingsMusicThemeChill.
+  ///
+  /// In en, this message translates to:
+  /// **'Chill'**
+  String get settingsMusicThemeChill;
+
+  /// No description provided for @settingsMusicThemeFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get settingsMusicThemeFocus;
+
+  /// No description provided for @settingsVolumesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Volumes'**
+  String get settingsVolumesTitle;
+
   /// No description provided for @settingsMusicVolume.
   ///
   /// In en, this message translates to:
@@ -168,6 +192,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice'**
   String get settingsVoiceVolume;
+
+  /// No description provided for @settingsExitGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit Game'**
+  String get settingsExitGame;
+
+  /// No description provided for @settingsExitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit Game'**
+  String get settingsExitTitle;
+
+  /// No description provided for @settingsExitConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Save progress and close Idle Laboratory?'**
+  String get settingsExitConfirm;
+
+  /// No description provided for @settingsExitConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get settingsExitConfirmAction;
 
   /// No description provided for @settingsNotificationOfflineReady.
   ///

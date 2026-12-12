@@ -15,4 +15,6 @@ class StoryLoreEvent with _$StoryLoreEvent {
   const factory StoryLoreEvent.replayOnboarding() = _ReplayOnboarding;
   const factory StoryLoreEvent.tutorialSegmentCompleted(TutorialSegmentId segment) =
       _TutorialSegmentCompleted;
+  const factory StoryLoreEvent.storyMusicStarted(StoryMusicTrack track) = _StoryMusicStarted;
+  const factory StoryLoreEvent.storyMusicStopped() = _StoryMusicStopped;
 }

@@ -5,7 +5,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:idle_laboratory/core/bloc/safe_bloc.dart';
 import 'package:idle_laboratory/core/constants/story_constants.dart';
 import 'package:idle_laboratory/core/enums/story_beat_id.dart';
+import 'package:idle_laboratory/core/enums/story_music_track.dart';
 import 'package:idle_laboratory/core/enums/tutorial_segment_id.dart';
+import 'package:idle_laboratory/features/home/domain/services/audio_service.dart';
 import 'package:idle_laboratory/features/home/domain/services/story_lore_service.dart';
 import 'package:injectable/injectable.dart';
 
@@ -15,7 +17,7 @@ part 'story_lore_bloc.freezed.dart';
 
 @injectable
 class StoryLoreBloc extends SafeBloc<StoryLoreEvent, StoryLoreState> {
-  StoryLoreBloc(this._storyLoreService) : super(StoryLoreState.initial(_storyLoreService)) {
+  StoryLoreBloc(this._storyLoreService, this._audioService) : super(StoryLoreState.initial(_storyLoreService)) {
     on<_MilestoneReached>((event, emit) => _tryQueueBeat(event.beat, emit));
     on<_BeatDismissed>(_onBeatDismissed);
     on<_DebugShow>(_onDebugShow);
@@ -28,6 +30,8 @@ class StoryLoreBloc extends SafeBloc<StoryLoreEvent, StoryLoreState> {
     on<_OnboardingCompleted>(_onOnboardingCompleted);
     on<_ReplayOnboarding>(_onReplayOnboarding);
     on<_TutorialSegmentCompleted>(_onTutorialSegmentCompleted);
+    on<_StoryMusicStarted>(_onStoryMusicStarted);
+    on<_StoryMusicStopped>(_onStoryMusicStopped);
 
     _subscriptions.addAll([
       _storyLoreService.milestoneBeats$.listen((beat) => add(StoryLoreEvent.milestoneReached(beat))),
@@ -36,6 +40,7 @@ class StoryLoreBloc extends SafeBloc<StoryLoreEvent, StoryLoreState> {
   }
 
   final StoryLoreService _storyLoreService;
+  final AudioService _audioService;
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
   void _tryQueueBeat(StoryBeatId beat, Emitter<StoryLoreState> emit) {
@@ -125,6 +130,14 @@ class StoryLoreBloc extends SafeBloc<StoryLoreEvent, StoryLoreState> {
         seenTutorialSegments: {...state.seenTutorialSegments, segment: true},
       ),
     );
+  }
+
+  Future<void> _onStoryMusicStarted(_StoryMusicStarted event, Emitter<StoryLoreState> emit) async {
+    await _audioService.playStoryMusic(event.track);
+  }
+
+  Future<void> _onStoryMusicStopped(_StoryMusicStopped event, Emitter<StoryLoreState> emit) async {
+    await _audioService.stopStoryMusic();
   }
 
   @override

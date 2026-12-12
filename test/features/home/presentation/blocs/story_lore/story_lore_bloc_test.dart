@@ -1,23 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_laboratory/core/constants/story_constants.dart';
 import 'package:idle_laboratory/core/enums/story_beat_id.dart';
+import 'package:idle_laboratory/core/enums/story_music_track.dart';
 import 'package:idle_laboratory/core/enums/tutorial_segment_id.dart';
+import 'package:idle_laboratory/features/home/domain/services/audio_service.dart';
 import 'package:idle_laboratory/features/home/domain/services/story_lore_service.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockStoryLoreService extends Mock implements StoryLoreService {}
 
+class _MockAudioService extends Mock implements AudioService {}
+
 void main() {
   late _MockStoryLoreService storyLoreService;
+  late _MockAudioService audioService;
 
   setUpAll(() {
     registerFallbackValue(StoryBeatId.darkMatterUnlocked);
     registerFallbackValue(TutorialSegmentId.onboarding);
+    registerFallbackValue(StoryMusicTrack.intro);
   });
 
   setUp(() {
     storyLoreService = _MockStoryLoreService();
+    audioService = _MockAudioService();
     when(() => storyLoreService.isBeatSeen(any())).thenReturn(false);
     when(() => storyLoreService.isEndingSeen()).thenReturn(false);
     when(() => storyLoreService.isTutorialSegmentSeen(any())).thenReturn(false);
@@ -30,9 +37,11 @@ void main() {
     when(() => storyLoreService.debugReplayEnding()).thenAnswer((_) async {});
     when(() => storyLoreService.milestoneBeats$).thenAnswer((_) => const Stream<StoryBeatId>.empty());
     when(() => storyLoreService.endingTrigger$).thenAnswer((_) => const Stream<void>.empty());
+    when(() => audioService.playStoryMusic(any(), loop: any(named: 'loop'))).thenAnswer((_) async {});
+    when(() => audioService.stopStoryMusic()).thenAnswer((_) async {});
   });
 
-  StoryLoreBloc buildBloc() => StoryLoreBloc(storyLoreService);
+  StoryLoreBloc buildBloc() => StoryLoreBloc(storyLoreService, audioService);
 
   test('milestoneReached queues beat when not seen', () {
     final bloc = buildBloc()..add(const StoryLoreEvent.milestoneReached(StoryBeatId.darkMatterUnlocked));

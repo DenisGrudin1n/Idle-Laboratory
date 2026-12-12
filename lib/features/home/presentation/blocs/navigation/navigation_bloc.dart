@@ -24,12 +24,18 @@ class NavigationBloc extends SafeBloc<NavigationEvent, NavigationState> {
   }
 
   void _onMainTabChanged(_MainTabChanged event, Emitter<NavigationState> emit) {
-    // Leaving Settings returns to the hub so the next visit starts at the list.
-    final clearSettings = event.mainTab != MainNavigationTab.settings;
+    // Re-tapping Settings while already there returns to the hub.
+    if (event.mainTab == MainNavigationTab.settings &&
+        state.mainTab == MainNavigationTab.settings) {
+      emit(state.copyWith(settingsSection: null));
+      return;
+    }
+
+    final leavingSettings = event.mainTab != MainNavigationTab.settings;
     emit(
       state.copyWith(
         mainTab: event.mainTab,
-        settingsSection: clearSettings ? null : state.settingsSection,
+        settingsSection: leavingSettings ? null : state.settingsSection,
       ),
     );
   }

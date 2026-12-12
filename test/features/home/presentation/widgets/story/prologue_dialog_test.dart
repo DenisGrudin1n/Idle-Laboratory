@@ -6,10 +6,12 @@ import 'package:idle_laboratory/core/bloc/app_layout/app_layout_bloc.dart';
 import 'package:idle_laboratory/core/enums/app_version_enum.dart';
 import 'package:idle_laboratory/core/enums/magician_emotion.dart';
 import 'package:idle_laboratory/core/enums/story_beat_id.dart';
+import 'package:idle_laboratory/core/enums/story_music_track.dart';
 import 'package:idle_laboratory/core/enums/tutorial_segment_id.dart';
 import 'package:idle_laboratory/core/theme/app_theme.dart';
 import 'package:idle_laboratory/core/widgets/magician_sprite.dart';
 import 'package:idle_laboratory/core/widgets/section_card.dart';
+import 'package:idle_laboratory/features/home/domain/services/audio_service.dart';
 import 'package:idle_laboratory/features/home/domain/services/story_lore_service.dart';
 import 'package:idle_laboratory/features/home/presentation/blocs/story_lore/story_lore_bloc.dart';
 import 'package:idle_laboratory/features/home/presentation/widgets/story/prologue_dialog.dart';
@@ -20,14 +22,19 @@ class _MockAppLayoutBloc extends Mock implements AppLayoutBloc {}
 
 class _MockStoryLoreService extends Mock implements StoryLoreService {}
 
+class _MockAudioService extends Mock implements AudioService {}
+
 StoryLoreBloc _createStoryLoreBloc() {
   final storyLoreService = _MockStoryLoreService();
+  final audioService = _MockAudioService();
   when(() => storyLoreService.isBeatSeen(any())).thenReturn(false);
   when(storyLoreService.isEndingSeen).thenReturn(false);
   when(() => storyLoreService.isTutorialSegmentSeen(any())).thenReturn(false);
   when(() => storyLoreService.milestoneBeats$).thenAnswer((_) => const Stream<StoryBeatId>.empty());
   when(() => storyLoreService.endingTrigger$).thenAnswer((_) => const Stream<void>.empty());
-  return StoryLoreBloc(storyLoreService);
+  when(() => audioService.playStoryMusic(any(), loop: any(named: 'loop'))).thenAnswer((_) async {});
+  when(audioService.stopStoryMusic).thenAnswer((_) async {});
+  return StoryLoreBloc(storyLoreService, audioService);
 }
 
 Widget _wrap(Widget child, AppLayoutBloc layoutBloc, {Size size = const Size(390, 844)}) {
@@ -66,6 +73,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(StoryBeatId.darkMatterUnlocked);
     registerFallbackValue(TutorialSegmentId.onboarding);
+    registerFallbackValue(StoryMusicTrack.intro);
   });
 
   testWidgets('PrologueDialog shows kind magician and first page copy', (tester) async {

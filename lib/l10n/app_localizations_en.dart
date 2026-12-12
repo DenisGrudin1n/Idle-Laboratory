@@ -39,6 +39,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsBack => 'Back';
 
   @override
+  String get settingsMusicThemeTitle => 'Main theme';
+
+  @override
+  String get settingsMusicThemeChill => 'Chill';
+
+  @override
+  String get settingsMusicThemeFocus => 'Focus';
+
+  @override
+  String get settingsVolumesTitle => 'Volumes';
+
+  @override
   String get settingsMusicVolume => 'Music';
 
   @override
@@ -46,6 +58,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVoiceVolume => 'Voice';
+
+  @override
+  String get settingsExitGame => 'Exit Game';
+
+  @override
+  String get settingsExitTitle => 'Exit Game';
+
+  @override
+  String get settingsExitConfirm => 'Save progress and close Idle Laboratory?';
+
+  @override
+  String get settingsExitConfirmAction => 'Exit';
 
   @override
   String get settingsNotificationOfflineReady => 'Offline progress ready';
